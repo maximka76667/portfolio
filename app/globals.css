@@ -8,6 +8,9 @@
   /* One shared page margin: 40px at 1440px wide (as on the poster), 20px on
      phones, growing with the screen. Use it for every edge distance. */
   --margin: max(20px, 2.7778vw);
+  /* Mobile browsers flash a highlight over a tapped clickable element. Every
+     screen is clickable, so it showed as a flash before each transition. */
+  -webkit-tap-highlight-color: transparent;
   --status-active: #2f8f6c;
   --status-loading: #5b86a0;
   --status-error: #b5543f;
