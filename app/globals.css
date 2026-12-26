@@ -5,6 +5,9 @@
   --foreground: #1c1c1a;
   --accent: #1c5c47;
   --accent-dark: #144233;
+  /* One shared page margin: 40px at 1440px wide (as on the poster), 20px on
+     phones, growing with the screen. Use it for every edge distance. */
+  --margin: max(20px, 2.7778vw);
   --status-active: #2f8f6c;
   --status-loading: #5b86a0;
   --status-error: #b5543f;

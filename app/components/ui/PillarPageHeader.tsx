@@ -39,10 +39,8 @@ export default function PillarPageHeader({
 
   return (
     <div
-      className={`flex h-[60vh] flex-col items-center justify-center gap-12 px-6 text-center md:px-0 ${
-        isRight
-          ? "md:items-end md:pr-24 md:text-right"
-          : "md:items-start md:pl-24 md:text-left"
+      className={`flex h-[60vh] flex-col items-center justify-center gap-12 text-center ${
+        isRight ? "md:items-end md:text-right" : "md:items-start md:text-left"
       }`}
     >
       <AnimatedText

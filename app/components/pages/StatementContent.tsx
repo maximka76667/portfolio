@@ -22,7 +22,8 @@ const HOVER_SCALE = 1.15;
 // Easing time constants (ms): the size changes more slowly than the movement.
 const MOVE_EASE_MS = 90;
 const SCALE_EASE_MS = 260;
-// Portrait headline: pixels kept free below it for the hint pill.
+// Portrait headline: pixels kept free above and below it (it is centered),
+// enough to clear the hint pill.
 const PORTRAIT_RESERVE_BOTTOM = 90;
 
 export default function StatementContent() {

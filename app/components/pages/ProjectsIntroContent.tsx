@@ -15,7 +15,7 @@ export default function ProjectsIntroContent({
     <>
       <AnimatedText
         as="h1"
-        className="font-display mt-16 md:mt-auto mb-6 md:mb-10 text-foreground text-3xl sm:text-5xl font-medium text-center px-6"
+        className="font-display mt-16 md:mt-auto mb-6 md:mb-10 text-foreground text-3xl sm:text-5xl font-medium text-center px-(--margin)"
       >
         My Projects
       </AnimatedText>

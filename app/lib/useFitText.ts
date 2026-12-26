@@ -6,7 +6,7 @@ import { useEffect, type RefObject } from "react";
  * is scaled down together.
  * @param rootRef Element containing the lines.
  * @param selector CSS selector for the lines (each must be a nowrap, fit-content block).
- * @param reserveBottom Pixels to keep free below the lines.
+ * @param reserveBottom Pixels to keep free above and below the lines (they are centered vertically).
  */
 export function useFitText(
   rootRef: RefObject<HTMLElement | null>,
@@ -32,8 +32,9 @@ export function useFitText(
 
       parents.forEach((parent) => {
         parent.style.alignItems = ""; // full-width lines: left aligned
-        const available =
-          window.innerHeight - parent.getBoundingClientRect().top - reserveBottom;
+        // The block is centered vertically, so the same space is kept free
+        // above and below it.
+        const available = window.innerHeight - 2 * reserveBottom;
         const height = parent.getBoundingClientRect().height;
         if (available <= 0 || height <= available) return;
         // Too tall for the screen: shrink all lines together and center them,

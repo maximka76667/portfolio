@@ -3,7 +3,7 @@ import AnimatedText from "../ui/AnimatedText";
 
 export default function OsCompatibilityIntroContent() {
   return (
-    <div className="flex flex-col items-center gap-12 px-6 text-center">
+    <div className="flex flex-col items-center gap-12 px-(--margin) text-center">
       <AnimatedText
         as="h1"
         className="font-display text-background text-4xl sm:text-6xl 3xl:text-[12rem]"

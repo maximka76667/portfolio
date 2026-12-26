@@ -269,7 +269,7 @@ export default function Home() {
       <ProgressSidebar index={shownIndex} />
       <div
         ref={hintRef}
-        className="fixed bottom-6 right-6 z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 font-condensed text-base uppercase tracking-[0.08em] text-background backdrop-blur pointer-events-none [&_span]:leading-none"
+        className="fixed bottom-(--margin) right-(--margin) z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 font-condensed text-base uppercase tracking-[0.08em] text-background backdrop-blur pointer-events-none [&_span]:leading-none"
       />
     </div>
   );

@@ -1,16 +1,15 @@
-import ImageBlock from "../ui/ImageBlock";
+import StatementBlock from "../ui/StatementBlock";
 import TextHighlight from "../ui/TextHighlight";
 
 export default function ProjectHyperloopTeamContent() {
   return (
-    <ImageBlock
+    <StatementBlock
       title="European Hyperloop Week"
-      alt="Hyperloop UPV team"
       src="/media/hyperloop/team.jpg"
+      alt="Hyperloop UPV team"
       side="left"
-      width="55vw"
+      width="min(58%, calc((100dvh - 2 * var(--margin)) * 3 / 2))"
       aspectRatio="3/2"
-      className="md:px-[50px]"
     >
       <p>
         This was one of the parts that helped us take{" "}
@@ -25,6 +24,6 @@ export default function ProjectHyperloopTeamContent() {
         </a>
         .
       </p>
-    </ImageBlock>
+    </StatementBlock>
   );
 }

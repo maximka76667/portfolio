@@ -47,7 +47,7 @@ export default function ProjectOverview({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 md:relative md:gap-0 3xl:max-w-6xl 4xl:max-w-7xl">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-(--margin) md:relative md:gap-0 3xl:max-w-6xl 4xl:max-w-7xl">
       <div
         className="relative aspect-video rounded-lg overflow-hidden bg-zinc-200 flex items-center justify-center"
         onMouseEnter={handleMouseEnter}

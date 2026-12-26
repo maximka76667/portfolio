@@ -2,7 +2,7 @@ import AnimatedText from "../ui/AnimatedText";
 
 export default function ContactContent() {
   return (
-    <div className="flex flex-col items-center gap-8 text-center px-6">
+    <div className="flex flex-col items-center gap-8 text-center px-(--margin)">
       <AnimatedText
         as="h1"
         split="lines"

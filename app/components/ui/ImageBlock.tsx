@@ -50,7 +50,7 @@ export default function ImageBlock({
       textColorClassName={textColorClassName}
       media={
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} className="w-full h-full object-cover" />
+        <img src={src} alt={alt} className="w-full h-full object-cover [filter:saturate(0.75)_sepia(0.18)_contrast(0.96)]" />
       }
     >
       {children}
