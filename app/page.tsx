@@ -6,12 +6,15 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import gsap from "gsap";
 import Screen from "./components/ui/Screen";
 import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
 import { breadcrumbTrails } from "./lib/breadcrumbTrails";
+import { getIrisOrigin } from "./lib/screenIris";
+import { ScreenActiveProvider } from "./lib/ScreenActiveContext";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
 
 export default function Home() {
@@ -19,6 +22,14 @@ export default function Home() {
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
   const indexRef = useRef(0);
   const animatingRef = useRef(false);
+  // Last pointer-down position, used as the origin of the iris wipe.
+  const originRef = useRef({ x: 0, y: 0, time: -Infinity });
+  // Screens whose AnimatedText should be revealed. The destination turns on as
+  // a transition starts; the screen being left turns off once it has finished,
+  // so its text doesn't vanish mid-wipe.
+  const [activeScreens, setActiveScreens] = useState<ReadonlySet<number>>(
+    () => new Set([0]),
+  );
   const hintRef = useRef<HTMLDivElement>(null);
   const screenCount = screenDefs.length;
   const keyToIndex = useMemo(
@@ -55,6 +66,7 @@ export default function Home() {
       if (!animatingLayer) return;
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
+      setActiveScreens((prev) => new Set(prev).add(next));
 
       // Screens skipped over by a multi-step jump snap instantly to their
       // hidden resting state instead of animating, so they never appear as
@@ -70,17 +82,70 @@ export default function Home() {
       }
 
       if (!goingForward) animatingLayer.style.pointerEvents = "auto";
-      gsap.to(animatingLayer, {
-        opacity: goingForward ? 0 : 1,
-        duration: 0.4,
-        ease: "power2.inOut",
-        onComplete: () => {
-          if (goingForward) animatingLayer.style.pointerEvents = "none";
-          indexRef.current = next;
-          animatingRef.current = false;
-          updateHint(next);
-        },
-      });
+      const finish = () => {
+        if (goingForward) animatingLayer.style.pointerEvents = "none";
+        indexRef.current = next;
+        animatingRef.current = false;
+        updateHint(next);
+        setActiveScreens(new Set([next]));
+      };
+      const fade = () =>
+        gsap.to(animatingLayer, {
+          opacity: goingForward ? 0 : 1,
+          duration: 0.4,
+          ease: "power2.inOut",
+          onComplete: finish,
+        });
+      // Iris wipe: a circular hole in the layer being left opens (forward) or
+      // closes (backward) from the click point, or the screen center.
+      const iris = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // Origin: the screen's own choice (the poster's circle), else the click
+        // point, else a rule-of-thirds power point: upper right going forward
+        // (with the reading direction), lower left going back.
+        const own = getIrisOrigin(screenDefs[from].key)?.();
+        const recent = performance.now() - originRef.current.time < 1000;
+        const { x, y } =
+          own ??
+          (recent
+            ? originRef.current
+            : goingForward
+              ? { x: (w * 2) / 3, y: h / 3 }
+              : { x: w / 3, y: (h * 2) / 3 });
+        const far =
+          Math.max(
+            Math.hypot(x, y),
+            Math.hypot(w - x, y),
+            Math.hypot(x, h - y),
+            Math.hypot(w - x, h - y),
+          ) + 2;
+        const state = { r: goingForward ? 0 : far };
+        const setMask = () => {
+          const mask = `radial-gradient(circle at ${x}px ${y}px, transparent ${state.r}px, #000 ${state.r + 1}px)`;
+          animatingLayer.style.maskImage = mask;
+          animatingLayer.style.webkitMaskImage = mask;
+        };
+        setMask();
+        if (!goingForward) gsap.set(animatingLayer, { opacity: 1 });
+        gsap.to(state, {
+          r: goingForward ? far : 0,
+          duration: 0.75,
+          ease: "power2.inOut",
+          onUpdate: setMask,
+          onComplete: () => {
+            if (goingForward) gsap.set(animatingLayer, { opacity: 0 });
+            animatingLayer.style.maskImage = "";
+            animatingLayer.style.webkitMaskImage = "";
+            finish();
+          },
+        });
+      };
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (reduceMotion) fade();
+      else iris();
       window.history.replaceState(null, "", `?screen=${next + 1}`);
     },
     [screenCount, updateHint],
@@ -97,6 +162,7 @@ export default function Home() {
   useLayoutEffect(() => {
     const initial = getInitialScreenIndex(screenCount);
     updateHint(initial);
+    setActiveScreens(new Set([initial]));
     if (!initial) return;
     indexRef.current = initial;
     layerRefs.current.slice(0, initial).forEach((el) => {
@@ -139,12 +205,20 @@ export default function Home() {
       goTo(indexRef.current + (delta > 0 ? 1 : -1));
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      originRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
+    };
+
+    window.addEventListener("pointerdown", onPointerDown, { capture: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
 
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("pointerdown", onPointerDown, {
+        capture: true,
+      });
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
@@ -180,7 +254,9 @@ export default function Home() {
             contentRef={screen.scrollable ? setScrollRef(idx) : undefined}
             header={trail && <Breadcrumbs trail={trail} onNavigate={goToKey} />}
           >
-            {screen.render(goToKey, handleAdvance)}
+            <ScreenActiveProvider value={activeScreens.has(idx)}>
+              {screen.render(goToKey, handleAdvance)}
+            </ScreenActiveProvider>
           </Screen>
         );
       })}

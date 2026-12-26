@@ -17,6 +17,9 @@
   /* circle center in viewport coordinates; JS overrides these on mouse move */
   --cx: calc(var(--ox) + 1065 * var(--s));
   --cy: calc(var(--oy) + 385 * var(--s));
+  /* circle radius; --k is the hover scale, set from JS */
+  --k: 1;
+  --r: calc(280 * var(--s) * var(--k));
 
   position: absolute;
   inset: 0;
@@ -44,10 +47,10 @@
 
 .poster-circle {
   position: absolute;
-  left: calc(var(--cx) - var(--ox) - 280 * var(--s));
-  top: calc(var(--cy) - var(--oy) - 280 * var(--s));
-  width: calc(560 * var(--s));
-  height: calc(560 * var(--s));
+  left: calc(var(--cx) - var(--ox) - var(--r));
+  top: calc(var(--cy) - var(--oy) - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
   border-radius: 50%;
   background: var(--sand);
 }
@@ -66,7 +69,7 @@
 .poster-headline-cut {
   color: var(--dark);
   clip-path: circle(
-    calc(280 * var(--s)) at calc(var(--cx) - var(--ox))
+    var(--r) at calc(var(--cx) - var(--ox))
       calc(var(--cy) - var(--oy))
   );
 }
@@ -76,7 +79,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  clip-path: circle(calc(280 * var(--s)) at var(--cx) var(--cy));
+  clip-path: circle(var(--r) at var(--cx) var(--cy));
 }
 .poster-cut-layer .poster-credits {
   color: var(--dark);
