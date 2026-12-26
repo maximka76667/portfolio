@@ -1,0 +1,187 @@
+/*
+ * Opening screen: film poster.
+ * Designed on a 1440 x 810 stage; --s is the length of one design pixel.
+ * Everything scales from --s. The poster itself ignores pointer events so a
+ * click anywhere still reaches the Screen and advances.
+ */
+.poster {
+  --dark: #1c1c1a;
+  --light: #f5f1ea;
+  --sand: #d9c2a0;
+
+  /* landscape: fit a 16:9 stage inside the viewport, centered */
+  --s: calc(min(100vw, 100vh * 16 / 9) / 1440);
+  --ox: calc((100vw - 1440 * var(--s)) / 2);
+  --oy: calc((100vh - 810 * var(--s)) / 2);
+
+  /* circle center in viewport coordinates; JS overrides these on mouse move */
+  --cx: calc(var(--ox) + 1065 * var(--s));
+  --cy: calc(var(--oy) + 385 * var(--s));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--dark);
+}
+
+/* portrait / phones: the headline fills the width between 20px margins */
+@media (max-aspect-ratio: 1/1) {
+  .poster {
+    --s: calc((100vw - 40px) / 1220);
+    --ox: calc(20px - 40 * var(--s));
+    --oy: calc((100vh - 810 * var(--s)) / 2 - 40px);
+  }
+}
+
+.poster-stage {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  width: calc(1440 * var(--s));
+  height: calc(810 * var(--s));
+}
+
+.poster-circle {
+  position: absolute;
+  left: calc(var(--cx) - var(--ox) - 280 * var(--s));
+  top: calc(var(--cy) - var(--oy) - 280 * var(--s));
+  width: calc(560 * var(--s));
+  height: calc(560 * var(--s));
+  border-radius: 50%;
+  background: var(--sand);
+}
+
+/* Two identical headline copies: normal colors below, background color on
+   top, clipped to the circle so letters flip color where they overlap it. */
+.poster-headline {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: var(--font-abril-fatface), serif;
+  font-weight: 400;
+  color: var(--light);
+}
+
+.poster-headline-cut {
+  color: var(--dark);
+  clip-path: circle(
+    calc(280 * var(--s)) at calc(var(--cx) - var(--ox))
+      calc(var(--cy) - var(--oy))
+  );
+}
+
+/* Dark copy of the credits, clipped to the circle (viewport coords). */
+.poster-cut-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: circle(calc(280 * var(--s)) at var(--cx) var(--cy));
+}
+.poster-cut-layer .poster-credits {
+  color: var(--dark);
+}
+
+.poster-line {
+  position: absolute;
+  left: calc(40 * var(--s));
+  white-space: nowrap;
+  line-height: 1;
+  /* box ends exactly on the baseline, so `top` is the baseline position */
+  text-box: trim-both cap alphabetic;
+  transform: translateY(-100%);
+}
+
+.poster-line-1 {
+  top: calc(295 * var(--s));
+  font-size: calc(181 * var(--s));
+}
+.poster-line-2 {
+  top: calc(485 * var(--s));
+  font-size: calc(191 * var(--s));
+}
+.poster-line-3 {
+  top: calc(648 * var(--s));
+  font-size: calc(157 * var(--s));
+  color: var(--sand);
+}
+.poster-headline-cut .poster-line-3 {
+  color: var(--dark);
+}
+
+/* extra gap so the tail of the "j" doesn't glue "My" to "job" */
+.poster-my {
+  margin-right: calc(22 * var(--s));
+}
+
+/* Credits */
+.poster-credits {
+  margin: 0;
+  font-family: var(--font-league-gothic), "League Gothic", Impact, sans-serif;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.poster-credit-line {
+  position: absolute;
+  left: calc(var(--ox) + 40 * var(--s));
+  white-space: nowrap;
+  font-size: calc(25 * var(--s));
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  transform: translateY(-100%);
+}
+.poster-credit-line-1 {
+  top: calc(var(--oy) + 744 * var(--s));
+}
+.poster-credit-line-2 {
+  top: calc(var(--oy) + 773 * var(--s));
+}
+
+.pc-l {
+  font-size: calc(25 * var(--s));
+  letter-spacing: calc(1.5 * var(--s));
+  margin-right: calc(8 * var(--s));
+}
+.pc-s {
+  font-size: calc(15 * var(--s));
+  letter-spacing: calc(1 * var(--s));
+  margin-right: calc(4 * var(--s));
+}
+.pc-gap {
+  margin-left: calc(14 * var(--s));
+}
+
+/* Phones: credits become a normal wrapping block above the hint pill. */
+@media (max-aspect-ratio: 1/1) {
+  .poster-credits {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .poster-credit-line {
+    position: static;
+    transform: none;
+    white-space: normal;
+    font-size: 18px;
+    line-height: 1.1;
+    text-box: none;
+  }
+  .pc-l {
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-right: 5px;
+  }
+  .pc-s {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    margin-right: 3px;
+  }
+  .pc-gap {
+    margin-left: 6px;
+  }
+}

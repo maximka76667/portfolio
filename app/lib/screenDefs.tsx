@@ -33,7 +33,7 @@ export type ScreenDef = {
 export const screenDefs: ScreenDef[] = [
   {
     key: "statement",
-    className: "bg-foreground flex items-center justify-center",
+    className: "bg-[#1c1c1a]",
     render: () => <StatementContent />,
   },
   {
