@@ -42,8 +42,8 @@
   .poster {
     --ox: 0px;
     --oy: 0px;
-    --cx: 66vw;
-    --cy: 42dvh;
+    --cx: 70vw;
+    --cy: 66dvh;
     --r: calc(min(44vw, 27dvh) * var(--k));
   }
   .poster .poster-stage {
@@ -200,13 +200,7 @@
 /* Phones: credits become a normal wrapping block above the hint pill. */
 @media (max-aspect-ratio: 1/1) {
   .poster-credits {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    bottom: 88px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: none;
   }
   .poster-credit-line {
     position: static;

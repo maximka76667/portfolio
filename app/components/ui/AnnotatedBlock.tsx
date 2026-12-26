@@ -11,8 +11,8 @@ type AnnotatedBlockProps = {
   width?: string;
   /** CSS aspect-ratio, e.g. "16/9", "4/5", "1/1". Height is derived from this + width. */
   aspectRatio?: string;
-  /** The media element (img/video) rendered inside the box. */
-  media?: ReactNode;
+  /** The media element (img/video) rendered inside the box. Pass null for a text-only block. */
+  media?: ReactNode | null;
   /** Additional classes applied to the outer wrapper — use for spacing, e.g. "md:px-[70px]". */
   className?: string;
   /** Text color class for the title. Defaults to "text-accent" (for use on the light bg-background). */
@@ -44,7 +44,8 @@ export default function AnnotatedBlock({
   titleColorClassName = "text-accent",
   textColorClassName = "text-foreground",
 }: AnnotatedBlockProps) {
-  const mediaBox = (
+  // media={null} means a text-only block: just the title and caption.
+  const mediaBox = media === null ? null : (
     <div
       className={`bg-zinc-200 flex items-center justify-center w-full md:w-(--block-width) max-w-full overflow-hidden shrink-0 ${
         side === "right" ? "md:order-2" : ""
@@ -77,7 +78,7 @@ export default function AnnotatedBlock({
 
   return (
     <div
-      className={`w-full flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 lg:gap-16 xl:gap-10 3xl:gap-6 box-border p-0 ${className}`}
+      className={`w-full flex flex-col md:flex-row items-center ${media === null ? "justify-center" : "justify-between"} gap-8 md:gap-12 lg:gap-16 xl:gap-10 3xl:gap-6 box-border p-0 ${className}`}
     >
       {mediaBox}
       {copy}
