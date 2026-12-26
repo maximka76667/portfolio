@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  startTransition,
 } from "react";
 import gsap from "gsap";
 import Screen from "./components/ui/Screen";
@@ -70,8 +71,11 @@ export default function Home() {
       if (!animatingLayer) return;
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
-      setActiveScreens((prev) => new Set(prev).add(next));
-      setShownIndex(next);
+      // Low priority: a redraw here must never hold up the wipe's first frame.
+      startTransition(() => {
+        setActiveScreens((prev) => new Set(prev).add(next));
+        setShownIndex(next);
+      });
 
       // Screens skipped over by a multi-step jump snap instantly to their
       // hidden resting state instead of animating, so they never appear as
@@ -92,7 +96,7 @@ export default function Home() {
         indexRef.current = next;
         animatingRef.current = false;
         updateHint(next);
-        setActiveScreens(new Set([next]));
+        startTransition(() => setActiveScreens(new Set([next])));
       };
       const fade = () =>
         gsap.to(animatingLayer, {
@@ -231,7 +235,18 @@ export default function Home() {
     };
   }, [goTo]);
 
-  const handleAdvance = () => goTo(indexRef.current + 1);
+  const handleAdvance = useCallback(
+    () => goTo(indexRef.current + 1),
+    [goTo],
+  );
+
+  // The page contents are created once. Re-creating them on every state change
+  // made React redraw all of them (images included) on each click, which on a
+  // phone stalled the first frame of the wipe.
+  const renderedScreens = useMemo(
+    () => screenDefs.map((screen) => screen.render(goToKey, handleAdvance)),
+    [goToKey, handleAdvance],
+  );
 
   const setLayerRef = (idx: number) => (el: HTMLDivElement | null) => {
     layerRefs.current[idx] = el;
@@ -261,7 +276,7 @@ export default function Home() {
             header={trail && <Breadcrumbs trail={trail} onNavigate={goToKey} />}
           >
             <ScreenActiveProvider value={activeScreens.has(idx)}>
-              {screen.render(goToKey, handleAdvance)}
+              {renderedScreens[idx]}
             </ScreenActiveProvider>
           </Screen>
         );
