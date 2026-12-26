@@ -40,7 +40,7 @@ export default function ProjectsIntroContent({
                 </p>
               </div>
             </div>
-            <p className="text-background text-lg sm:text-2xl font-medium">
+            <p className="font-condensed uppercase tracking-[0.06em] text-background text-2xl sm:text-4xl">
               Hyperloop Control Station
             </p>
           </div>
@@ -66,7 +66,7 @@ export default function ProjectsIntroContent({
                   </p>
                 </div>
               </div>
-              <p className="text-foreground text-base sm:text-xl font-medium">
+              <p className="font-condensed uppercase tracking-[0.06em] text-foreground text-xl sm:text-3xl">
                 Swiss Kyle
               </p>
             </div>
@@ -91,7 +91,7 @@ export default function ProjectsIntroContent({
                   </p>
                 </div>
               </div>
-              <p className="text-background text-base sm:text-xl font-medium">
+              <p className="font-condensed uppercase tracking-[0.06em] text-background text-xl sm:text-3xl">
                 Lode
               </p>
             </div>

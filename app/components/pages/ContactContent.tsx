@@ -22,11 +22,11 @@ export default function ContactContent() {
       <AnimatedText
         as="p"
         delay={0.15}
-        className="text-background text-lg sm:text-xl"
+        className="font-condensed uppercase tracking-[0.08em] text-background text-2xl sm:text-3xl"
       >
         Maxim Grivennyy
       </AnimatedText>
-      <div className="flex flex-col gap-1 text-background/70 text-base sm:text-lg">
+      <div className="flex flex-col gap-1 font-condensed uppercase tracking-[0.08em] text-background/70 text-xl sm:text-2xl">
         <a
           href="mailto:maximgriven@gmail.com"
           className="hover:text-background"

@@ -13,7 +13,8 @@ import Screen from "./components/ui/Screen";
 import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
 import { breadcrumbTrails } from "./lib/breadcrumbTrails";
-import { getIrisOrigin } from "./lib/screenIris";
+import ProgressSidebar from "./components/ui/ProgressSidebar";
+import { getIris } from "./lib/screenIris";
 import { ScreenActiveProvider } from "./lib/ScreenActiveContext";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
 
@@ -30,6 +31,9 @@ export default function Home() {
   const [activeScreens, setActiveScreens] = useState<ReadonlySet<number>>(
     () => new Set([0]),
   );
+  // Screen shown in the progress bar (the destination as soon as a
+  // transition starts).
+  const [shownIndex, setShownIndex] = useState(0);
   const hintRef = useRef<HTMLDivElement>(null);
   const screenCount = screenDefs.length;
   const keyToIndex = useMemo(
@@ -67,6 +71,7 @@ export default function Home() {
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
       setActiveScreens((prev) => new Set(prev).add(next));
+      setShownIndex(next);
 
       // Screens skipped over by a multi-step jump snap instantly to their
       // hidden resting state instead of animating, so they never appear as
@@ -104,7 +109,7 @@ export default function Home() {
         // Origin: the screen's own choice (the poster's circle), else the click
         // point, else a rule-of-thirds power point: upper right going forward
         // (with the reading direction), lower left going back.
-        const own = getIrisOrigin(screenDefs[from].key)?.();
+        const own = getIris(screenDefs[from].key)?.origin();
         const recent = performance.now() - originRef.current.time < 1000;
         const { x, y } =
           own ??
@@ -163,6 +168,7 @@ export default function Home() {
     const initial = getInitialScreenIndex(screenCount);
     updateHint(initial);
     setActiveScreens(new Set([initial]));
+    setShownIndex(initial);
     if (!initial) return;
     indexRef.current = initial;
     layerRefs.current.slice(0, initial).forEach((el) => {
@@ -260,9 +266,10 @@ export default function Home() {
           </Screen>
         );
       })}
+      <ProgressSidebar index={shownIndex} />
       <div
         ref={hintRef}
-        className="fixed bottom-6 right-6 z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 text-sm text-background backdrop-blur pointer-events-none [&_span]:leading-none"
+        className="fixed bottom-6 right-6 z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 font-condensed text-base uppercase tracking-[0.08em] text-background backdrop-blur pointer-events-none [&_span]:leading-none"
       />
     </div>
   );

@@ -1,20 +1,22 @@
 /**
- * Lets a screen choose where the iris wipe opens/closes, in viewport pixels.
- * Used by the poster so the wipe starts inside its circle.
+ * Lets a screen choose where its iris wipe opens or closes (viewport pixels).
  */
 type Point = { x: number; y: number };
-type OriginGetter = () => Point;
 
-const origins = new Map<string, OriginGetter>();
+export type IrisConfig = {
+  origin: () => Point;
+};
 
-/** Registers the wipe origin for a screen key. Returns an unregister function. */
-export function registerIrisOrigin(key: string, getOrigin: OriginGetter) {
-  origins.set(key, getOrigin);
+const configs = new Map<string, IrisConfig>();
+
+/** Registers the wipe settings for a screen key. Returns an unregister function. */
+export function registerIris(key: string, config: IrisConfig) {
+  configs.set(key, config);
   return () => {
-    if (origins.get(key) === getOrigin) origins.delete(key);
+    if (configs.get(key) === config) configs.delete(key);
   };
 }
 
-export function getIrisOrigin(key: string): OriginGetter | undefined {
-  return origins.get(key);
+export function getIris(key: string): IrisConfig | undefined {
+  return configs.get(key);
 }

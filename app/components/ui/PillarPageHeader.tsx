@@ -47,14 +47,14 @@ export default function PillarPageHeader({
     >
       <AnimatedText
         as="h1"
-        className={`font-display ${pillarColorClassName} text-6xl sm:text-8xl 3xl:text-9xl`}
+        className={`font-display ${pillarColorClassName} text-[max(clamp(3.75rem,15vw,6rem),6.667vw)] leading-none`}
       >
         {pillar}
       </AnimatedText>
       <AnimatedText
         as="h2"
         delay={0.15}
-        className={`font-display ${titleColorClassName} text-3xl sm:text-5xl 3xl:text-7xl underline ${decorationClassName} decoration-4 underline-offset-8`}
+        className={`font-display ${titleColorClassName} text-[max(clamp(1.875rem,7.5vw,3rem),calc(5vw-24px))] leading-[1.1] underline ${decorationClassName} decoration-4 underline-offset-8`}
       >
         {title}
       </AnimatedText>
@@ -62,7 +62,7 @@ export default function PillarPageHeader({
         as="p"
         split="lines"
         delay={0.3}
-        className={`${textColorClassName} text-lg sm:text-xl 3xl:text-2xl font-medium max-w-md 3xl:max-w-xl`}
+        className={`${textColorClassName} text-[max(clamp(1.125rem,3.125vw,1.25rem),calc(0.8333vw+8px))] leading-[1.4] font-medium max-w-[max(28rem,calc(26.667vw+64px))]`}
       >
         {children}
       </AnimatedText>

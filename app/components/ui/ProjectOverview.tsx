@@ -71,7 +71,7 @@ export default function ProjectOverview({
         {media && (
           <div className="absolute inset-0 hidden items-center justify-center pointer-events-none md:flex">
             <span
-              className={`-translate-x-56 flex h-32 w-32 flex-col items-center justify-center gap-2 text-center text-zinc-900 text-base font-medium animate-float transition-opacity duration-200 ${
+              className={`-translate-x-56 flex h-32 w-32 flex-col items-center justify-center gap-2 text-center font-condensed uppercase tracking-[0.08em] text-zinc-900 text-xl animate-float transition-opacity duration-200 ${
                 hovering ? "opacity-0" : "opacity-100"
               }`}
             >

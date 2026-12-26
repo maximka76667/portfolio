@@ -37,7 +37,7 @@ export default function AnnotatedBlock({
   title,
   children,
   side = "left",
-  width = "clamp(240px, 40vw, 480px)",
+  width = "max(clamp(240px, 40vw, 480px), 25vw)",
   aspectRatio = "16/10",
   media,
   className = "",
@@ -59,13 +59,13 @@ export default function AnnotatedBlock({
 
   const copy = (
     <div
-      className={`${textColorClassName} text-lg sm:text-xl 3xl:text-3xl font-medium flex-1 max-w-[clamp(280px,34vw,900px)] px-2 md:px-12 space-y-6 ${
+      className={`${textColorClassName} text-[max(clamp(1.125rem,3.125vw,1.25rem),calc(2.0833vw-10px))] leading-[1.4] font-medium flex-1 max-w-[max(280px,34vw)] px-2 md:px-12 space-y-6 ${
         side === "right" ? "md:order-1" : ""
       }`}
     >
       <AnimatedText
         as="h3"
-        className={`font-display ${titleColorClassName} text-3xl sm:text-4xl 3xl:text-5xl leading-tight`}
+        className={`font-condensed uppercase tracking-[0.18em] ${titleColorClassName} text-[max(1.5rem,2.1vw)] leading-none`}
       >
         {title}
       </AnimatedText>

@@ -44,6 +44,7 @@
   --color-status-dev: var(--status-dev);
   --font-sans: var(--font-bricolage-grotesque);
   --font-display: var(--font-abril-fatface);
+  --font-condensed: var(--font-league-gothic);
 }
 
 body {
