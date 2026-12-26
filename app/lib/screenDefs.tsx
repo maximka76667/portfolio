@@ -1,26 +1,28 @@
 import type { ReactNode } from "react";
-import StatementContent from "../components/StatementContent";
-import WhiteSpaceContent from "../components/WhiteSpaceContent";
-import ProjectsIntroContent from "../components/ProjectsIntroContent";
-import ProjectHyperloopContent from "../components/ProjectHyperloopContent";
-import ProjectSwissKyleContent from "../components/ProjectSwissKyleContent";
-import ProjectLodeContent from "../components/ProjectLodeContent";
-import PillarsTransitionContent from "../components/PillarsTransitionContent";
-import PillarsContent from "../components/PillarsContent";
-import UiUxIntroContent from "../components/UiUxIntroContent";
-import UiUxHyperloopContent from "../components/UiUxHyperloopContent";
-import UiUxSwissKyleContent from "../components/UiUxSwissKyleContent";
-import UiUxLodeContent from "../components/UiUxLodeContent";
-import PerformanceIntroContent from "../components/PerformanceIntroContent";
-import PerformanceHyperloopContent from "../components/PerformanceHyperloopContent";
-import PerformanceSwissKyleContent from "../components/PerformanceSwissKyleContent";
-import PerformanceLodeContent from "../components/PerformanceLodeContent";
-import HyperloopPhotosContent from "../components/HyperloopPhotosContent";
-import OsCompatibilityIntroContent from "../components/OsCompatibilityIntroContent";
-import OsCompatibilityHyperloopContent from "../components/OsCompatibilityHyperloopContent";
-import OsCompatibilitySwissKyleContent from "../components/OsCompatibilitySwissKyleContent";
-import OsCompatibilityLodeContent from "../components/OsCompatibilityLodeContent";
-import ContactContent from "../components/ContactContent";
+import StatementContent from "../components/pages/StatementContent";
+import WhiteSpaceContent from "../components/pages/WhiteSpaceContent";
+import ProjectsIntroContent from "../components/pages/ProjectsIntroContent";
+import ProjectHyperloopContent from "../components/pages/ProjectHyperloopContent";
+import ProjectHyperloopTeamContent from "../components/pages/ProjectHyperloopTeamContent";
+import ProjectSwissKyleContent from "../components/pages/ProjectSwissKyleContent";
+import ProjectSwissKyleStatementContent from "../components/pages/ProjectSwissKyleStatementContent";
+import ProjectLodeContent from "../components/pages/ProjectLodeContent";
+import ProjectLodeStatementContent from "../components/pages/ProjectLodeStatementContent";
+import PillarsTransitionContent from "../components/pages/PillarsTransitionContent";
+import PillarsContent from "../components/pages/PillarsContent";
+import UiUxIntroContent from "../components/pages/UiUxIntroContent";
+import UiUxHyperloopContent from "../components/pages/UiUxHyperloopContent";
+import UiUxSwissKyleContent from "../components/pages/UiUxSwissKyleContent";
+import UiUxLodeContent from "../components/pages/UiUxLodeContent";
+import PerformanceIntroContent from "../components/pages/PerformanceIntroContent";
+import PerformanceHyperloopContent from "../components/pages/PerformanceHyperloopContent";
+import PerformanceSwissKyleContent from "../components/pages/PerformanceSwissKyleContent";
+import PerformanceLodeContent from "../components/pages/PerformanceLodeContent";
+import OsCompatibilityIntroContent from "../components/pages/OsCompatibilityIntroContent";
+import OsCompatibilityHyperloopContent from "../components/pages/OsCompatibilityHyperloopContent";
+import OsCompatibilitySwissKyleContent from "../components/pages/OsCompatibilitySwissKyleContent";
+import OsCompatibilityLodeContent from "../components/pages/OsCompatibilityLodeContent";
+import ContactContent from "../components/pages/ContactContent";
 
 export type ScreenDef = {
   key: string;
@@ -58,14 +60,29 @@ export const screenDefs: ScreenDef[] = [
     render: () => <ProjectHyperloopContent />,
   },
   {
+    key: "project-hyperloop-team",
+    className: "bg-background flex items-center justify-center",
+    render: () => <ProjectHyperloopTeamContent />,
+  },
+  {
     key: "project-swiss-kyle",
     className: "bg-background flex items-center justify-center",
     render: () => <ProjectSwissKyleContent />,
   },
   {
+    key: "project-swiss-kyle-statement",
+    className: "bg-background flex items-center justify-center",
+    render: () => <ProjectSwissKyleStatementContent />,
+  },
+  {
     key: "project-lode",
     className: "bg-background flex items-center justify-center",
     render: () => <ProjectLodeContent />,
+  },
+  {
+    key: "project-lode-statement",
+    className: "bg-background flex items-center justify-center",
+    render: () => <ProjectLodeStatementContent />,
   },
   {
     key: "pillars-transition",
@@ -113,23 +130,21 @@ export const screenDefs: ScreenDef[] = [
   },
   {
     key: "performance-hyperloop",
-    className: "bg-foreground flex items-center justify-center",
+    className: "bg-foreground",
+    scrollable: true,
     render: () => <PerformanceHyperloopContent />,
   },
   {
     key: "performance-swiss-kyle",
-    className: "bg-foreground flex items-center justify-center",
+    className: "bg-foreground",
+    scrollable: true,
     render: () => <PerformanceSwissKyleContent />,
   },
   {
     key: "performance-lode",
-    className: "bg-foreground flex items-center justify-center",
+    className: "bg-foreground",
+    scrollable: true,
     render: () => <PerformanceLodeContent />,
-  },
-  {
-    key: "hyperloop-photos",
-    className: "bg-accent-dark flex items-center justify-center",
-    render: () => <HyperloopPhotosContent />,
   },
   {
     key: "os-compatibility-intro",
@@ -138,17 +153,20 @@ export const screenDefs: ScreenDef[] = [
   },
   {
     key: "os-compatibility-hyperloop",
-    className: "bg-accent flex items-center justify-center",
+    className: "bg-accent",
+    scrollable: true,
     render: () => <OsCompatibilityHyperloopContent />,
   },
   {
     key: "os-compatibility-swiss-kyle",
-    className: "bg-accent flex items-center justify-center",
+    className: "bg-accent",
+    scrollable: true,
     render: () => <OsCompatibilitySwissKyleContent />,
   },
   {
     key: "os-compatibility-lode",
-    className: "bg-accent flex items-center justify-center",
+    className: "bg-accent",
+    scrollable: true,
     render: () => <OsCompatibilityLodeContent />,
   },
   {

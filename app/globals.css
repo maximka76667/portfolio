@@ -14,6 +14,23 @@
 @theme {
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 150rem;
+  --animate-float: float 2s ease-in-out infinite;
+}
+
+@property --reveal-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @theme inline {
@@ -26,15 +43,7 @@
   --color-status-error: var(--status-error);
   --color-status-dev: var(--status-dev);
   --font-sans: var(--font-bricolage-grotesque);
-  --font-mono: var(--font-geist-mono);
   --font-display: var(--font-abril-fatface);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1c1c1a;
-    --foreground: #f5f1ea;
-  }
 }
 
 body {

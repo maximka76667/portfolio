@@ -8,8 +8,8 @@ import {
   useRef,
 } from "react";
 import gsap from "gsap";
-import Screen from "./components/Screen";
-import Breadcrumbs from "./components/Breadcrumbs";
+import Screen from "./components/ui/Screen";
+import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
 import { breadcrumbTrails } from "./lib/breadcrumbTrails";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
@@ -162,7 +162,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
+    <div className="relative h-dvh w-screen overflow-hidden">
       {[...screenDefs].reverse().map((screen, reversedIdx) => {
         const idx = screenCount - 1 - reversedIdx;
         const isLast = idx === screenCount - 1;

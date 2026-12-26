@@ -10,9 +10,9 @@
   --sand: #d9c2a0;
 
   /* landscape: fit a 16:9 stage inside the viewport, centered */
-  --s: calc(min(100vw, 100vh * 16 / 9) / 1440);
+  --s: calc(min(100vw, 100dvh * 16 / 9) / 1440);
   --ox: calc((100vw - 1440 * var(--s)) / 2);
-  --oy: calc((100vh - 810 * var(--s)) / 2);
+  --oy: calc((100dvh - 810 * var(--s)) / 2);
 
   /* circle center in viewport coordinates; JS overrides these on mouse move */
   --cx: calc(var(--ox) + 1065 * var(--s));
@@ -30,7 +30,7 @@
   .poster {
     --s: calc((100vw - 40px) / 1220);
     --ox: calc(20px - 40 * var(--s));
-    --oy: calc((100vh - 810 * var(--s)) / 2 - 40px);
+    --oy: calc((100dvh - 810 * var(--s)) / 2 - 40px);
   }
 }
 
