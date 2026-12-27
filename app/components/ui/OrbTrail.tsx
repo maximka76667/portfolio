@@ -136,10 +136,15 @@ export default function OrbTrail({ outerRef, discRef }: OrbTrailProps) {
         canvas.height = size;
       }
       // Big, it turns white and inverts whatever it covers (text included);
-      // small, it is just its own color.
-      const big = radius > 30;
+      // small, it is just its own color. The exception is a flight that starts
+      // on the poster's own circle (data-plain): inverted, it would blot that
+      // circle out, so it stays a plain disc.
+      const plain = outer.dataset.plain === "1";
+      const big = radius > 30 && !plain;
       outer.style.mixBlendMode = big ? "difference" : "normal";
-      const toWhite = Math.min(1, Math.max(0, (radius - 20) / 60));
+      const toWhite = plain
+        ? 0
+        : Math.min(1, Math.max(0, (radius - 20) / 60));
       gl.viewport(0, 0, size, size);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);

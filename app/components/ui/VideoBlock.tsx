@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { useScreenActive } from "../../lib/ScreenActiveContext";
+import { useScreenSettled } from "../../lib/ScreenActiveContext";
 import AnnotatedBlock from "./AnnotatedBlock";
+import StainReveal from "./StainReveal";
 
 type VideoBlockProps = {
   title: string;
@@ -41,18 +42,19 @@ export default function VideoBlock({
 }: VideoBlockProps) {
   const mobileSrc = src.replace(/\.mp4$/, "-mobile.mp4");
   const videoRef = useRef<HTMLVideoElement>(null);
-  const screenActive = useScreenActive();
+  // Decoding video is GPU work, so it starts only once the page is shown and
+  // the transition is over, and stops when the page is left.
+  const settled = useScreenSettled();
 
-  // Play only while this video's screen is the active one.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (screenActive) {
+    if (settled) {
       video.play().catch(() => {});
     } else {
       video.pause();
     }
-  }, [screenActive]);
+  }, [settled]);
 
   return (
     <AnnotatedBlock
@@ -64,17 +66,19 @@ export default function VideoBlock({
       titleColorClassName={titleColorClassName}
       textColorClassName={textColorClassName}
       media={
-        <video
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="w-full h-full object-cover"
-        >
-          <source src={mobileSrc} media="(max-width: 767px)" />
-          <source src={src} />
-        </video>
+        <StainReveal className="h-full w-full">
+          <video
+            ref={videoRef}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover"
+          >
+            <source src={mobileSrc} media="(max-width: 767px)" />
+            <source src={src} />
+          </video>
+        </StainReveal>
       }
     >
       {children}

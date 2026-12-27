@@ -2,6 +2,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { HandTapIcon } from "@phosphor-icons/react/dist/csr/HandTap";
 import AnimatedText from "./AnimatedText";
 import InkCanvas from "./InkCanvas";
+import StainReveal from "./StainReveal";
 
 type ProjectOverviewProps = {
   name: string;
@@ -35,11 +36,15 @@ export default function ProjectOverview({
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-(--margin) md:relative md:gap-0 3xl:max-w-6xl 4xl:max-w-7xl">
       <div
         data-hides-orb
-        className="relative aspect-video rounded-lg overflow-hidden bg-zinc-200 flex items-center justify-center"
+        className={`relative aspect-video rounded-lg overflow-hidden flex items-center justify-center ${
+          media ? "" : "bg-zinc-200"
+        }`}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {media ?? (
+        {media ? (
+          <StainReveal className="h-full w-full">{media}</StainReveal>
+        ) : (
           <span className="text-zinc-400 text-sm">screenshot placeholder</span>
         )}
         {/* A cover over the image with a hole shaped like the card ink's

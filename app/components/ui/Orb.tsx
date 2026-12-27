@@ -22,6 +22,11 @@ export type OrbHandle = {
       /** Runs this many seconds into the flight, before it has arrived. */
       onBloom?: () => void;
       bloomAt?: number;
+      /**
+       * A flight that starts on top of a light circle of its own (the poster's)
+       * must stay a plain disc: inverted, it would blot that circle out.
+       */
+      plain?: boolean;
     },
   ) => void;
   /**
@@ -57,9 +62,20 @@ export const TITLE_DOT_MAX_PX = 120;
 function circleSize(spotSize: number) {
   if (spotSize > 0 && spotSize <= TITLE_DOT_MAX_PX) {
     // On a phone it is much smaller: about a quarter of the screen's width.
-    return window.innerWidth < 768
-      ? Math.round(window.innerWidth * 0.28)
-      : REST_SIZE_PX;
+    if (window.innerWidth < 768) return Math.round(window.innerWidth * 0.28);
+    // On a desktop it follows the window, so it isn't huge on a 1080p screen:
+    // about 10% of the width or 18% of the height, whichever is smaller,
+    // never above REST_SIZE_PX or below 120.
+    return Math.round(
+      Math.max(
+        120,
+        Math.min(
+          REST_SIZE_PX,
+          window.innerWidth * 0.1,
+          window.innerHeight * 0.18,
+        ),
+      ),
+    );
   }
   return Math.min(spotSize, FLIGHT_SIZE_PX);
 }
@@ -108,6 +124,7 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       timelineRef.current = null;
       stopFollow();
       shownRef.current = true;
+      delete outer.dataset.plain;
       gsap.set(outer, { opacity: 1 });
       const follow = () => {
         const s = spot();
@@ -128,6 +145,10 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       const disc = discRef.current;
       if (!outer || !disc) return;
       stopFollow();
+      // Plain (see the option) only for the flight that asks for it, and only
+      // until the next move starts.
+      if (options.plain) outer.dataset.plain = "1";
+      else if (!options.instant) delete outer.dataset.plain;
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -223,6 +244,7 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       timelineRef.current?.kill();
       timelineRef.current = null;
       stopFollow();
+      delete outer.dataset.plain;
       shownRef.current = false;
       gsap.set(outer, { opacity: 0 });
     },

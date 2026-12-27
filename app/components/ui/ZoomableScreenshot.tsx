@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import StainReveal from "./StainReveal";
 
 const LIGHTBOX_TRANSITION_MS = 200;
 
@@ -51,7 +52,7 @@ export default function ZoomableScreenshot({
 
   return (
     <>
-      <div className="relative w-full h-full">
+      <StainReveal className="relative w-full h-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt} className="w-full h-full object-cover" />
         <button
@@ -76,7 +77,7 @@ export default function ZoomableScreenshot({
           </svg>
           <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-background/60 [animation-duration:2s]" />
         </button>
-      </div>
+      </StainReveal>
       {mounted && (
         <div
           className={`fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90 p-6 transition-opacity duration-200 ease-out ${
