@@ -6,6 +6,7 @@ import { useFitText } from "../../lib/useFitText";
 import BleedCanvas from "../ui/BleedCanvas";
 import HeadlineLines from "../HeadlineLines";
 import PosterCredits from "../PosterCredits";
+import PosterGraffiti from "../PosterGraffiti";
 import "../StatementContent.css";
 
 // Magnetic nudge: fraction of the cursor offset followed, and the cap, both in
@@ -165,6 +166,7 @@ export default function StatementContent() {
         <div className="poster-headline poster-headline-cut" aria-hidden="true">
           <HeadlineLines />
         </div>
+        <PosterGraffiti />
       </div>
 
       <PosterCredits />

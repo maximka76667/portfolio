@@ -48,7 +48,7 @@ export default function AnnotatedBlock({
   // media={null} means a text-only block: just the title and caption.
   const mediaBox = media === null ? null : (
     <div
-      className={`bg-zinc-200 flex items-center justify-center w-full md:w-(--block-width) max-w-full overflow-hidden shrink-0 ${
+      className={`${media ? "" : "bg-zinc-200"} flex items-center justify-center w-full md:w-(--block-width) max-w-full overflow-hidden shrink-0 ${
         side === "right" ? "md:order-2" : ""
       }`}
       style={{ "--block-width": width, aspectRatio } as CSSProperties}

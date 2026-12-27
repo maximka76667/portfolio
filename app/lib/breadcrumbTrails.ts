@@ -11,6 +11,31 @@ const OS_COMPATIBILITY: Crumb = {
 };
 const CONTACT: Crumb = { label: "Contact", key: "contact" };
 
+/**
+ * The main sections: always shown in the navbar, on every screen but the
+ * poster, so they can be reached from anywhere.
+ */
+export const sections: Crumb[] = [HOME, PROJECTS, PILLARS, CONTACT];
+
+/** The main section a screen belongs to (the key of one of `sections`). */
+export function sectionOf(screenKey: string): string {
+  if (screenKey === "contact") return CONTACT.key!;
+  if (screenKey === "projects-intro" || screenKey.startsWith("project-")) {
+    return PROJECTS.key!;
+  }
+  if (
+    screenKey === "pillars-transition" ||
+    screenKey === "pillars" ||
+    screenKey.startsWith("ui-ux-") ||
+    screenKey.startsWith("performance-") ||
+    screenKey.startsWith("os-compatibility-")
+  ) {
+    return PILLARS.key!;
+  }
+  return HOME.key!;
+}
+
+// The full trail of each screen, from Home.
 const rawTrails: Partial<Record<string, Crumb[]>> = {
   "projects-intro": [HOME, { label: "Projects" }],
   "project-hyperloop": [
@@ -107,12 +132,16 @@ const rawTrails: Partial<Record<string, Crumb[]>> = {
   contact: [HOME, PROJECTS, PILLARS, { label: "Contact" }],
 };
 
-// Every trail gets a trailing "Contact" shortcut so you can jump straight to
-// the end from anywhere, instead of only being able to navigate backwards.
-export const breadcrumbTrails: Partial<Record<string, Crumb[]>> =
-  Object.fromEntries(
-    Object.entries(rawTrails).map(([key, trail]) => [
-      key,
-      key === "contact" ? trail! : [...trail!, CONTACT],
-    ])
-  );
+const sectionLabels = new Set(sections.map((section) => section.label));
+
+/**
+ * What is shown after the main sections: the part of the trail that is not a
+ * main section itself, e.g. [UI/UX, Hyperloop Control Station]. Empty on the
+ * screens that are a main section's own page.
+ */
+export const detailTrails: Record<string, Crumb[]> = Object.fromEntries(
+  Object.entries(rawTrails).map(([key, trail]) => [
+    key,
+    trail!.filter((crumb) => !sectionLabels.has(crumb.label)),
+  ]),
+);

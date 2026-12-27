@@ -13,7 +13,7 @@ import gsap from "gsap";
 import Screen from "./components/ui/Screen";
 import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
-import { breadcrumbTrails } from "./lib/breadcrumbTrails";
+import { detailTrails, sectionOf } from "./lib/breadcrumbTrails";
 import ProgressSidebar from "./components/ui/ProgressSidebar";
 import Orb, {
   FLIGHT_SIZE_PX,
@@ -22,8 +22,22 @@ import Orb, {
 } from "./components/ui/Orb";
 import { posterSpot } from "./lib/orbSpot";
 import { getIris } from "./lib/screenIris";
-import { ScreenActiveProvider } from "./lib/ScreenActiveContext";
+import {
+  ScreenActiveProvider,
+  ScreenSettledProvider,
+} from "./lib/ScreenActiveContext";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
+import { isOff, offFlags } from "./lib/debugFlags";
+
+// Stops drawing the screens more than one step from the current one
+// (visibility: hidden keeps their layout and state but frees their graphics
+// memory), so a huge window doesn't hold a full-size picture of all 24 screens
+// at once, which glitched Chromium on an ultrawide screen.
+function cullLayers(layers: (HTMLDivElement | null)[], current: number) {
+  layers.forEach((layer, i) => {
+    if (layer) layer.style.visibility = Math.abs(i - current) <= 1 ? "" : "hidden";
+  });
+}
 
 export default function Home() {
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -162,6 +176,12 @@ export default function Home() {
       if (!animatingLayer) return;
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
+      // Tells the decorative canvases to stop redrawing until it is over.
+      document.documentElement.dataset.wiping = "1";
+      // Every screen the jump passes over is drawn again for the wipe.
+      for (let i = from; i <= to; i++) {
+        layerRefs.current[i]?.style.removeProperty("visibility");
+      }
       // Where the wipe opens or closes: the screen's own choice (the poster's
       // circle), else the click point, else a rule-of-thirds power point: upper
       // right going forward (with the reading direction), lower left going back.
@@ -188,8 +208,10 @@ export default function Home() {
       if (orb) {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const start =
-          liftOff() ?? (indexRef.current === 0 ? posterSpot(vw, vh) : null);
+        const lifted = liftOff();
+        // Leaving the poster, the flight starts on the poster's own circle.
+        const fromPoster = !lifted && indexRef.current === 0;
+        const start = lifted ?? (fromPoster ? posterSpot(vw, vh) : null);
         const anchor = next === 0 ? null : anchorOf(next);
         // The destination's disc starts hidden; it appears when the circle lands.
         if (anchor) {
@@ -209,6 +231,7 @@ export default function Home() {
         }
         if (goalOf) {
           orb.moveTo(goalOf, {
+            plain: fromPoster,
             onArrive: () => (anchor ? landOn(anchor) : orb.hide()),
             // A big disc starts to bloom while the dot is still arriving.
             onBloom:
@@ -218,35 +241,56 @@ export default function Home() {
             bloomAt: 0.45,
           });
         } else if (start) {
-          orb.moveTo({ ...start, size: 0 }, { onArrive: () => orb.hide() });
+          orb.moveTo(
+            { ...start, size: 0 },
+            { plain: fromPoster, onArrive: () => orb.hide() },
+          );
         } else {
           orb.hide();
         }
       }
       // Low priority: a redraw here must never hold up the wipe's first frame.
-      startTransition(() => {
-        setActiveScreens((prev) => new Set(prev).add(next));
-        setShownIndex(next);
-      });
+      // The re-render waits until the wipe's first frames are out, so it can't
+      // compete with them on the main thread.
+      window.setTimeout(() => {
+        startTransition(() => {
+          setActiveScreens((prev) => new Set(prev).add(next));
+          setShownIndex(next);
+        });
+      }, 150);
 
-      // Screens skipped over by a multi-step jump snap instantly to their
-      // hidden resting state instead of animating, so they never appear as
-      // a visible blend during the transition.
+      // Screens skipped over by a multi-step jump never animate. Their resting
+      // state depends on the direction: above the current screen they are
+      // hidden, below it they are visible (but covered). Going forward, the
+      // screens between are hidden at once, so the wipe reveals the target.
+      // Going back they are already hidden and must STAY hidden until the wipe
+      // is over: they sit between the target and the screen being left, so
+      // showing them early would swap the screen being left for one of them.
       const skipped = layerRefs.current
         .slice(from + 1, to)
         .filter((el): el is HTMLDivElement => el !== null);
-      if (skipped.length > 0) {
-        gsap.set(skipped, { opacity: goingForward ? 0 : 1 });
+      if (goingForward && skipped.length > 0) {
+        gsap.set(skipped, { opacity: 0 });
         skipped.forEach((el) => {
-          el.style.pointerEvents = goingForward ? "none" : "auto";
+          el.style.pointerEvents = "none";
         });
       }
 
       if (!goingForward) animatingLayer.style.pointerEvents = "auto";
       const finish = () => {
         if (goingForward) animatingLayer.style.pointerEvents = "none";
+        else {
+          // The wipe is over and the target covers them: now they can take
+          // their resting state below the current screen.
+          gsap.set(skipped, { opacity: 1 });
+          skipped.forEach((el) => {
+            el.style.pointerEvents = "auto";
+          });
+        }
         indexRef.current = next;
         animatingRef.current = false;
+        delete document.documentElement.dataset.wiping;
+        cullLayers(layerRefs.current, next);
         updateHint(next);
         startTransition(() => setActiveScreens(new Set([next])));
       };
@@ -294,9 +338,12 @@ export default function Home() {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-      if (reduceMotion) fade();
+      if (reduceMotion || isOff("wipe")) fade();
       else iris();
-      window.history.replaceState(null, "", `?screen=${next + 1}`);
+      // Keep the other switches in the address (see debugFlags).
+      const params = new URLSearchParams(window.location.search);
+      params.set("screen", String(next + 1));
+      window.history.replaceState(null, "", `?${params}`);
     },
     [screenCount, updateHint, anchorOf, spotOfAnchor, landOn, liftOff, bloom],
   );
@@ -310,7 +357,10 @@ export default function Home() {
   );
 
   useLayoutEffect(() => {
+    // Switches that CSS needs to know about (see debugFlags).
+    document.documentElement.dataset.off = [...offFlags()].join(" ");
     const initial = getInitialScreenIndex(screenCount);
+    cullLayers(layerRefs.current, initial);
     updateHint(initial);
     setActiveScreens(new Set([initial]));
     setShownIndex(initial);
@@ -451,7 +501,8 @@ export default function Home() {
       {[...screenDefs].reverse().map((screen, reversedIdx) => {
         const idx = screenCount - 1 - reversedIdx;
         const isLast = idx === screenCount - 1;
-        const trail = breadcrumbTrails[screen.key];
+        // Every screen but the poster has the navbar.
+        const hasNav = screen.key !== "statement";
 
         return (
           <Screen
@@ -463,10 +514,25 @@ export default function Home() {
             className={screen.className}
             scrollable={screen.scrollable}
             contentRef={screen.scrollable ? setScrollRef(idx) : undefined}
-            header={trail && <Breadcrumbs trail={trail} onNavigate={goToKey} />}
+            header={
+              hasNav && (
+                <Breadcrumbs
+                  section={sectionOf(screen.key)}
+                  detail={detailTrails[screen.key] ?? []}
+                  active={activeScreens.has(idx)}
+                  onNavigate={goToKey}
+                />
+              )
+            }
           >
             <ScreenActiveProvider value={activeScreens.has(idx)}>
-              {renderedScreens[idx]}
+              {/* Settled: shown, and no transition running (during one, both
+                  the old and the new screen are in the set). */}
+              <ScreenSettledProvider
+                value={activeScreens.size === 1 && activeScreens.has(idx)}
+              >
+                {renderedScreens[idx]}
+              </ScreenSettledProvider>
             </ScreenActiveProvider>
           </Screen>
         );
