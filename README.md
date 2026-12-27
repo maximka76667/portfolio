@@ -2,6 +2,8 @@
 
 ![](public/media/hero.png)
 
+<video src="public/media/demo.mp4" controls muted loop playsinline width="100%"></video>
+
 My portfolio site — a single scroll-driven page walking through projects
 (Hyperloop Control Station, Swiss Kyle, Lode), each broken down by UI/UX,
 performance, and OS compatibility.
