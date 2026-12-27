@@ -27,6 +27,17 @@ import {
   ScreenSettledProvider,
 } from "./lib/ScreenActiveContext";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
+import { isOff, offFlags } from "./lib/debugFlags";
+
+// Stops drawing the screens more than one step from the current one
+// (visibility: hidden keeps their layout and state but frees their graphics
+// memory), so a huge window doesn't hold a full-size picture of all 24 screens
+// at once, which glitched Chromium on an ultrawide screen.
+function cullLayers(layers: (HTMLDivElement | null)[], current: number) {
+  layers.forEach((layer, i) => {
+    if (layer) layer.style.visibility = Math.abs(i - current) <= 1 ? "" : "hidden";
+  });
+}
 
 export default function Home() {
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -165,6 +176,12 @@ export default function Home() {
       if (!animatingLayer) return;
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
+      // Tells the decorative canvases to stop redrawing until it is over.
+      document.documentElement.dataset.wiping = "1";
+      // Every screen the jump passes over is drawn again for the wipe.
+      for (let i = from; i <= to; i++) {
+        layerRefs.current[i]?.style.removeProperty("visibility");
+      }
       // Where the wipe opens or closes: the screen's own choice (the poster's
       // circle), else the click point, else a rule-of-thirds power point: upper
       // right going forward (with the reading direction), lower left going back.
@@ -233,10 +250,14 @@ export default function Home() {
         }
       }
       // Low priority: a redraw here must never hold up the wipe's first frame.
-      startTransition(() => {
-        setActiveScreens((prev) => new Set(prev).add(next));
-        setShownIndex(next);
-      });
+      // The re-render waits until the wipe's first frames are out, so it can't
+      // compete with them on the main thread.
+      window.setTimeout(() => {
+        startTransition(() => {
+          setActiveScreens((prev) => new Set(prev).add(next));
+          setShownIndex(next);
+        });
+      }, 150);
 
       // Screens skipped over by a multi-step jump never animate. Their resting
       // state depends on the direction: above the current screen they are
@@ -268,6 +289,8 @@ export default function Home() {
         }
         indexRef.current = next;
         animatingRef.current = false;
+        delete document.documentElement.dataset.wiping;
+        cullLayers(layerRefs.current, next);
         updateHint(next);
         startTransition(() => setActiveScreens(new Set([next])));
       };
@@ -315,9 +338,12 @@ export default function Home() {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-      if (reduceMotion) fade();
+      if (reduceMotion || isOff("wipe")) fade();
       else iris();
-      window.history.replaceState(null, "", `?screen=${next + 1}`);
+      // Keep the other switches in the address (see debugFlags).
+      const params = new URLSearchParams(window.location.search);
+      params.set("screen", String(next + 1));
+      window.history.replaceState(null, "", `?${params}`);
     },
     [screenCount, updateHint, anchorOf, spotOfAnchor, landOn, liftOff, bloom],
   );
@@ -331,7 +357,10 @@ export default function Home() {
   );
 
   useLayoutEffect(() => {
+    // Switches that CSS needs to know about (see debugFlags).
+    document.documentElement.dataset.off = [...offFlags()].join(" ");
     const initial = getInitialScreenIndex(screenCount);
+    cullLayers(layerRefs.current, initial);
     updateHint(initial);
     setActiveScreens(new Set([initial]));
     setShownIndex(initial);

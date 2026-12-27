@@ -126,6 +126,16 @@ strong {
     --stain-5 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.32s;
 }
 
+/* Debug switches (see lib/debugFlags.ts): ?off=stain / ?off=blur */
+html[data-off~="stain"] .stain-reveal {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-off~="blur"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stain-reveal.is-revealed {
     transition: none;

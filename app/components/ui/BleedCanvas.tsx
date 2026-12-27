@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isOff } from "../../lib/debugFlags";
 import { orbFragment } from "../../lib/shaders/orbShader";
 
 // Drawn at most this many times a second: the disc only drifts very slowly,
@@ -38,6 +39,7 @@ export default function BleedCanvas() {
     const parent = canvas?.parentElement;
     if (!canvas || !parent) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isOff("bleed")) return;
 
     const gl = canvas.getContext("webgl", {
       alpha: true,
@@ -117,6 +119,8 @@ export default function BleedCanvas() {
       raf = requestAnimationFrame(frame);
       const dt = now - last;
       if (dt < 1000 / FPS || document.hidden) return;
+      // No redraws while a page transition is running (see goTo in page.tsx).
+      if (document.documentElement.dataset.wiping) return;
       last = now;
       // Nothing to paint while the parent is hidden (a page disc the circle
       // hasn't landed on yet).

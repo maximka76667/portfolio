@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useScreenSettled } from "../../lib/ScreenActiveContext";
 import AnnotatedBlock from "./AnnotatedBlock";
+import { isOff } from "../../lib/debugFlags";
 import StainReveal from "./StainReveal";
 
 type VideoBlockProps = {
@@ -49,7 +50,7 @@ export default function VideoBlock({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (settled) {
+    if (settled && !isOff("video")) {
       video.play().catch(() => {});
     } else {
       video.pause();
