@@ -12,7 +12,7 @@ export default function UiUxIntroContent() {
       />
       <AnimatedText
         as="h1"
-        className="font-display text-foreground text-4xl sm:text-6xl 3xl:text-[12rem]"
+        className="font-display text-foreground leading-[0.9] [font-size:min(16vw,20dvh)]"
       >
         UI/UX
       </AnimatedText>

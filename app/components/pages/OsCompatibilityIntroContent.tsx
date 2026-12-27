@@ -12,7 +12,7 @@ export default function OsCompatibilityIntroContent() {
       />
       <AnimatedText
         as="h1"
-        className="font-display text-background text-4xl sm:text-6xl 3xl:text-[12rem]"
+        className="font-display text-background leading-[0.9] [font-size:min(16vw,20dvh)]"
       >
         OS Compatibility
       </AnimatedText>
