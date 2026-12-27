@@ -1,0 +1,236 @@
+/*
+ * Opening screen: film poster.
+ * Designed on a 1440 x 810 stage; --s is the length of one design pixel.
+ * Everything scales from --s. The poster itself ignores pointer events so a
+ * click anywhere still reaches the Screen and advances.
+ */
+.poster {
+  --dark: #1c1c1a;
+  --light: #f5f1ea;
+  --sand: #d9c2a0;
+
+  /* landscape: fit a 16:9 stage inside the viewport, centered */
+  --s: calc(min(100vw, 100dvh * 16 / 9) / 1440);
+  --ox: calc((100vw - 1440 * var(--s)) / 2);
+  --oy: calc((100dvh - 810 * var(--s)) / 2);
+
+  /* circle center in viewport coordinates; JS overrides these on mouse move */
+  --cx: calc(var(--ox) + 1065 * var(--s));
+  --cy: calc(var(--oy) + 385 * var(--s));
+  /* circle radius; --k is the hover scale, set from JS */
+  --k: 1;
+  --r: calc(280 * var(--s) * var(--k));
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--dark);
+}
+
+/* Wide layout shows three lines; the six-line phone layout is hidden. */
+.poster-wide {
+  display: contents;
+}
+.poster-tall {
+  display: none;
+}
+
+/* Portrait / phones: the stage is the whole screen, the circle is big and sits
+   behind a six-line headline whose lines are each sized to the full width. */
+@media (max-aspect-ratio: 1/1) {
+  .poster {
+    --ox: 0px;
+    --oy: 0px;
+    --cx: 70vw;
+    --cy: 66dvh;
+    --r: calc(min(44vw, 27dvh) * var(--k));
+  }
+  .poster .poster-stage {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .poster-wide {
+    display: none;
+  }
+  .poster-tall {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .poster-tline {
+    display: block;
+    width: fit-content;
+    white-space: nowrap;
+    font-size: 48px; /* replaced in JS so each line fills the width */
+    line-height: 0.92;
+  }
+  .poster-tline-sand {
+    color: var(--sand);
+  }
+  .poster-headline-cut .poster-tline-sand {
+    color: var(--dark);
+  }
+}
+
+.poster-stage {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  width: calc(1440 * var(--s));
+  height: calc(810 * var(--s));
+}
+
+.poster-circle {
+  position: absolute;
+  left: calc(var(--cx) - var(--ox) - var(--r));
+  top: calc(var(--cy) - var(--oy) - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  border-radius: 50%;
+  background: var(--light);
+}
+
+/* Two identical headline copies: normal colors below, background color on
+   top, clipped to the circle so letters flip color where they overlap it. */
+.poster-headline {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: var(--font-abril-fatface), serif;
+  font-weight: 400;
+  color: var(--light);
+}
+
+.poster-headline-cut {
+  color: var(--dark);
+  clip-path: circle(
+    var(--r) at calc(var(--cx) - var(--ox))
+      calc(var(--cy) - var(--oy))
+  );
+}
+
+/* Dark copy of the credits, clipped to the circle (viewport coords). */
+.poster-cut-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: circle(var(--r) at var(--cx) var(--cy));
+}
+.poster-cut-layer .poster-credits {
+  color: var(--dark);
+}
+
+.poster-line {
+  position: absolute;
+  left: calc(40 * var(--s));
+  white-space: nowrap;
+  line-height: 1;
+  /* box ends exactly on the baseline, so `top` is the baseline position */
+  text-box: trim-both cap alphabetic;
+  transform: translateY(-100%);
+}
+
+.poster-line-1 {
+  top: calc(295 * var(--s));
+  font-size: calc(181 * var(--s));
+}
+.poster-line-2 {
+  top: calc(485 * var(--s));
+  font-size: calc(191 * var(--s));
+}
+.poster-line-3 {
+  top: calc(648 * var(--s));
+  font-size: calc(157 * var(--s));
+  color: var(--sand);
+}
+.poster-headline-cut .poster-line-3 {
+  color: var(--dark);
+}
+
+/* extra gap so the tail of the "j" doesn't glue "My" to "job" */
+.poster-my {
+  margin-right: calc(22 * var(--s));
+}
+
+/* Credits */
+.poster-credits {
+  margin: 0;
+  font-family: var(--font-league-gothic), "League Gothic", Impact, sans-serif;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+.poster-credit-line {
+  position: absolute;
+  left: calc(var(--ox) + 40 * var(--s));
+  white-space: nowrap;
+  font-size: calc(25 * var(--s));
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  transform: translateY(-100%);
+}
+.poster-credit-line-1 {
+  top: calc(var(--oy) + 744 * var(--s));
+}
+.poster-credit-line-2 {
+  top: calc(var(--oy) + 773 * var(--s));
+}
+
+.pc-l {
+  font-size: calc(25 * var(--s));
+  letter-spacing: calc(1.5 * var(--s));
+  margin-right: calc(8 * var(--s));
+}
+.pc-s {
+  font-size: calc(15 * var(--s));
+  letter-spacing: calc(1 * var(--s));
+  margin-right: calc(4 * var(--s));
+}
+.pc-gap {
+  margin-left: calc(14 * var(--s));
+}
+
+/* Phones: credits become a normal wrapping block above the hint pill. */
+@media (max-aspect-ratio: 1/1) {
+  .poster-credits {
+    display: none;
+  }
+  .poster-credit-line {
+    position: static;
+    transform: none;
+    white-space: normal;
+    font-size: min(4.2vw, 1.5rem);
+    line-height: 1.1;
+    text-box: none;
+  }
+  /* each group is one line that never breaks; sizes scale with the width so
+     the longest group still fits */
+  .pc-group {
+    display: block;
+    white-space: nowrap;
+  }
+  .pc-group + .pc-group {
+    margin-top: 4px;
+  }
+  .pc-l {
+    font-size: min(4.2vw, 1.5rem);
+    letter-spacing: 0.2vw;
+    margin-right: 0.9vw;
+  }
+  .pc-s {
+    font-size: min(2.6vw, 0.95rem);
+    letter-spacing: 0.15vw;
+    margin-right: 0.5vw;
+  }
+  .pc-gap {
+    margin-left: 0;
+  }
+}

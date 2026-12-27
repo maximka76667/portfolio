@@ -2,6 +2,7 @@ import ImageBlock from "../ui/ImageBlock";
 import ContentPage from "../ui/ContentPage";
 import TextHighlight from "../ui/TextHighlight";
 import PillarPageHeader from "../ui/PillarPageHeader";
+import AnimatedText from "../ui/AnimatedText";
 
 export default function OsCompatibilityLodeContent() {
   return (
@@ -49,9 +50,12 @@ export default function OsCompatibilityLodeContent() {
         </p>
       </ImageBlock>
       <div className="w-full flex flex-col items-center justify-center gap-4 py-24 text-center">
-        <p className="text-background text-lg sm:text-xl 3xl:text-2xl font-medium">
+        <AnimatedText
+          as="p"
+          className="text-background text-lg sm:text-xl 3xl:text-2xl font-medium"
+        >
           It runs in the browser — no setup needed.
-        </p>
+        </AnimatedText>
         <a
           href="https://lode-ui.vercel.app/"
           target="_blank"

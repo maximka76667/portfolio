@@ -5,6 +5,12 @@
   --foreground: #1c1c1a;
   --accent: #1c5c47;
   --accent-dark: #144233;
+  /* One shared page margin: 40px at 1440px wide (as on the poster), 20px on
+     phones, growing with the screen. Use it for every edge distance. */
+  --margin: max(20px, 2.7778vw);
+  /* Mobile browsers flash a highlight over a tapped clickable element. Every
+     screen is clickable, so it showed as a flash before each transition. */
+  -webkit-tap-highlight-color: transparent;
   --status-active: #2f8f6c;
   --status-loading: #5b86a0;
   --status-error: #b5543f;
@@ -44,6 +50,7 @@
   --color-status-dev: var(--status-dev);
   --font-sans: var(--font-bricolage-grotesque);
   --font-display: var(--font-abril-fatface);
+  --font-condensed: var(--font-league-gothic);
 }
 
 body {

@@ -1,12 +1,27 @@
 import TextHighlight from "../ui/TextHighlight";
+import AnimatedText from "../ui/AnimatedText";
+import OrbAnchor from "../ui/OrbAnchor";
 
 export default function OsCompatibilityIntroContent() {
   return (
-    <div className="flex flex-col items-center gap-12 px-6 text-center">
-      <h1 className="font-display text-background text-4xl sm:text-6xl 3xl:text-[12rem]">
+    <div className="flex w-full flex-col items-center gap-12 px-(--margin) text-center">
+      <OrbAnchor
+        color="#144233"
+        textured
+        className="absolute left-[70%] top-[64%] -z-10 h-[min(105vw,92dvh)] w-[min(105vw,92dvh)] -translate-x-1/2 -translate-y-1/2"
+      />
+      <AnimatedText
+        as="h1"
+        className="font-display text-background leading-[0.9] [font-size:min(11vw,15dvh)] sm:[font-size:min(16vw,20dvh)]"
+      >
         OS Compatibility
-      </h1>
-      <div className="text-background text-lg sm:text-2xl font-medium space-y-8 max-w-md">
+      </AnimatedText>
+      <AnimatedText
+        as="div"
+        split="lines"
+        delay={0.15}
+        className="text-background text-lg sm:text-2xl font-medium space-y-8 max-w-md"
+      >
         <p>
           I needed the same tool to{" "}
           <TextHighlight className="text-background bg-background/10">
@@ -28,7 +43,7 @@ export default function OsCompatibilityIntroContent() {
           </TextHighlight>
           .
         </p>
-      </div>
+      </AnimatedText>
     </div>
   );
 }

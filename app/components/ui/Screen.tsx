@@ -24,11 +24,14 @@ const Screen = forwardRef<HTMLDivElement, ScreenProps>(function Screen(
       onClick={!scrollable && onClick ? handleClick : undefined}
       className={`absolute inset-0 isolate h-dvh w-screen ${
         scrollable ? "" : "cursor-pointer"
-      } [&_p]:cursor-auto [&_h1]:cursor-auto ${className}`}
+      } [&_p]:cursor-auto [&_h1]:cursor-auto [&_h2]:cursor-auto [&_h3]:cursor-auto ${className}`}
     >
       {header}
       {scrollable ? (
-        <div ref={contentRef} className="h-full w-full overflow-y-auto">
+        <div
+          ref={contentRef}
+          className="h-full w-full overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {children}
         </div>
       ) : (

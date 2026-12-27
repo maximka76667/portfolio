@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { League_Gothic } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -16,6 +17,11 @@ const bricolageGrotesque = localFont({
   fallback: ["Arial", "Helvetica", "sans-serif"],
 });
 
+const leagueGothic = League_Gothic({
+  variable: "--font-league-gothic",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Maxim Grivennyy - Portfolio",
   description: "Maxim Grivennyy's portfolio",
@@ -29,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${abrilFatface.variable} ${bricolageGrotesque.variable} h-full antialiased`}
+      className={`${abrilFatface.variable} ${bricolageGrotesque.variable} ${leagueGothic.variable} h-full antialiased`}
     >
       <body className="min-h-full">{children}</body>
     </html>
