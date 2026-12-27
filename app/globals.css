@@ -62,3 +62,82 @@ body {
 strong {
   font-weight: 800;
 }
+
+/*
+ * Stain reveal: an image (or video) is hidden until its screen is on, then
+ * grows into view from five points at once, each starting a little after the
+ * last. Each point's size is a registered custom property, so it can be
+ * transitioned inside the mask. 0% is nothing at all; 120% covers everything.
+ */
+@property --stain-1 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --stain-2 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --stain-3 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --stain-4 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --stain-5 {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.stain-reveal {
+  -webkit-mask-image:
+    radial-gradient(circle at 18% 30%, #000 calc(var(--stain-1) - 14%), transparent var(--stain-1)),
+    radial-gradient(circle at 78% 22%, #000 calc(var(--stain-2) - 14%), transparent var(--stain-2)),
+    radial-gradient(circle at 50% 72%, #000 calc(var(--stain-3) - 14%), transparent var(--stain-3)),
+    radial-gradient(circle at 90% 82%, #000 calc(var(--stain-4) - 14%), transparent var(--stain-4)),
+    radial-gradient(circle at 8% 88%, #000 calc(var(--stain-5) - 14%), transparent var(--stain-5));
+  mask-image:
+    radial-gradient(circle at 18% 30%, #000 calc(var(--stain-1) - 14%), transparent var(--stain-1)),
+    radial-gradient(circle at 78% 22%, #000 calc(var(--stain-2) - 14%), transparent var(--stain-2)),
+    radial-gradient(circle at 50% 72%, #000 calc(var(--stain-3) - 14%), transparent var(--stain-3)),
+    radial-gradient(circle at 90% 82%, #000 calc(var(--stain-4) - 14%), transparent var(--stain-4)),
+    radial-gradient(circle at 8% 88%, #000 calc(var(--stain-5) - 14%), transparent var(--stain-5));
+}
+
+/* Hidden again at once (no transition) when the screen turns off. It is only
+   turned on once the page transition is over (see StainReveal). */
+.stain-reveal.is-revealed {
+  --stain-1: 120%;
+  --stain-2: 120%;
+  --stain-3: 120%;
+  --stain-4: 120%;
+  --stain-5: 120%;
+  transition:
+    --stain-1 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0s,
+    --stain-2 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.08s,
+    --stain-3 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.16s,
+    --stain-4 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.24s,
+    --stain-5 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) 0.32s;
+}
+
+/* Debug switches (see lib/debugFlags.ts): ?off=stain / ?off=blur */
+html[data-off~="stain"] .stain-reveal {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-off~="blur"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stain-reveal.is-revealed {
+    transition: none;
+  }
+}

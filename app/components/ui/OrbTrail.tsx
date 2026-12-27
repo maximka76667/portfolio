@@ -4,6 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { orbFragment } from "../../lib/shaders/orbShader";
 
+import { isOff } from "../../lib/debugFlags";
+
 type OrbTrailProps = {
   /** The fixed wrapper the dot is moved with (its opacity is read). */
   outerRef: RefObject<HTMLDivElement | null>;
@@ -13,6 +15,8 @@ type OrbTrailProps = {
 
 // The square canvas around the dot (CSS px); it only has to hold the dot.
 const CANVAS_PX = 48;
+// The canvas grows in steps of this many CSS pixels.
+const CANVAS_STEP_PX = 96;
 
 const VERTEX = `
 attribute vec2 a;
@@ -25,6 +29,7 @@ type Gl = {
 };
 
 function createGl(canvas: HTMLCanvasElement): Gl | null {
+  if (isOff("orb")) return null;
   const gl = canvas.getContext("webgl", {
     alpha: true,
     premultipliedAlpha: true,
@@ -125,7 +130,12 @@ export default function OrbTrail({ outerRef, discRef }: OrbTrailProps) {
 
       // The canvas grows with the dot (it swells in flight). A big dot is soft
       // anyway, so it is drawn at a lower resolution.
-      const cssPx = Math.max(CANVAS_PX, Math.ceil(radius * 2.3));
+      // In steps, so the canvas (and its drawing buffer) is reallocated now
+      // and then, not on every frame of a flight where the size keeps changing.
+      const cssPx = Math.max(
+        CANVAS_PX,
+        Math.ceil((radius * 2.3) / CANVAS_STEP_PX) * CANVAS_STEP_PX,
+      );
       canvas.style.width = `${cssPx}px`;
       canvas.style.height = `${cssPx}px`;
       const scale =
@@ -136,10 +146,15 @@ export default function OrbTrail({ outerRef, discRef }: OrbTrailProps) {
         canvas.height = size;
       }
       // Big, it turns white and inverts whatever it covers (text included);
-      // small, it is just its own color.
-      const big = radius > 30;
+      // small, it is just its own color. The exception is a flight that starts
+      // on the poster's own circle (data-plain): inverted, it would blot that
+      // circle out, so it stays a plain disc.
+      const plain = outer.dataset.plain === "1";
+      const big = radius > 30 && !plain;
       outer.style.mixBlendMode = big ? "difference" : "normal";
-      const toWhite = Math.min(1, Math.max(0, (radius - 20) / 60));
+      const toWhite = plain
+        ? 0
+        : Math.min(1, Math.max(0, (radius - 20) / 60));
       gl.viewport(0, 0, size, size);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);

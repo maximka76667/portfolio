@@ -1,15 +1,34 @@
 import { useState } from "react";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { sections } from "../../lib/breadcrumbTrails";
+import NavPour from "./NavPour";
 
 export type Crumb = { label: string; key?: string };
 
 type BreadcrumbsProps = {
-  trail: Crumb[];
+  /** The key of the main section the screen belongs to (underlined). */
+  section: string;
+  /** What is deeper than the section, shown after it as breadcrumbs. */
+  detail: Crumb[];
+  /** Whether this screen is the one being shown: the trail unfolds then. */
+  active: boolean;
   onNavigate: (key: string) => void;
 };
 
-export default function Breadcrumbs({ trail, onNavigate }: BreadcrumbsProps) {
+/**
+ * The navbar: the main sections (always the same, so any of them can be
+ * reached from anywhere), with the trail of where you are inside the current
+ * section (a pillar, a project) right after it, e.g.
+ * Home  Projects  Pillars / UI/UX / Lode  Contact. On phones it is a menu
+ * button.
+ */
+export default function Breadcrumbs({
+  section,
+  detail,
+  active,
+  onNavigate,
+}: BreadcrumbsProps) {
   const [open, setOpen] = useState(false);
 
   const handleNavigate = (key: string) => {
@@ -19,24 +38,14 @@ export default function Breadcrumbs({ trail, onNavigate }: BreadcrumbsProps) {
 
   return (
     <>
-      <nav className="absolute top-[calc(var(--margin)*0.5)] left-[calc(var(--margin)*0.5)] z-20 hidden sm:flex items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 text-sm text-background backdrop-blur">
-        {trail.map((crumb, i) => (
-          <span key={i} className="flex items-center gap-2">
-            {i > 0 && <span className="opacity-40">/</span>}
-            {crumb.key ? (
-              <button
-                type="button"
-                onClick={() => onNavigate(crumb.key!)}
-                className="hover:underline"
-              >
-                {crumb.label}
-              </button>
-            ) : (
-              <span className="opacity-70">{crumb.label}</span>
-            )}
-          </span>
-        ))}
-      </nav>
+      <div className="absolute top-[calc(var(--margin)*0.5)] left-[calc(var(--margin)*0.5)] z-20 hidden sm:block">
+        <NavPour
+          section={section}
+          detail={detail}
+          active={active}
+          onNavigate={onNavigate}
+        />
+      </div>
 
       <div className="absolute top-[calc(var(--margin)*0.5)] left-[calc(var(--margin)*0.5)] z-20 sm:hidden">
         <button
@@ -65,22 +74,39 @@ export default function Breadcrumbs({ trail, onNavigate }: BreadcrumbsProps) {
               : "pointer-events-none -translate-y-1 scale-95 opacity-0"
           }`}
         >
-          {trail.map((crumb, i) =>
-            crumb.key ? (
+          {sections.map((item) => (
+            <div key={item.key} className="flex flex-col gap-2">
               <button
-                key={i}
                 type="button"
-                onClick={() => handleNavigate(crumb.key!)}
-                className="text-left hover:underline"
+                onClick={() => handleNavigate(item.key!)}
+                className={`text-left hover:underline ${
+                  item.key === section
+                    ? "underline underline-offset-4"
+                    : "opacity-70"
+                }`}
               >
-                {crumb.label}
+                {item.label}
               </button>
-            ) : (
-              <span key={i} className="opacity-70">
-                {crumb.label}
-              </span>
-            ),
-          )}
+              {/* Where you are inside this section, indented under it. */}
+              {item.key === section &&
+                detail.map((crumb, i) =>
+                  crumb.key ? (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => handleNavigate(crumb.key!)}
+                      className="pl-3 text-left hover:underline"
+                    >
+                      {crumb.label}
+                    </button>
+                  ) : (
+                    <span key={i} className="pl-3 opacity-70">
+                      {crumb.label}
+                    </span>
+                  ),
+                )}
+            </div>
+          ))}
         </nav>
       </div>
     </>

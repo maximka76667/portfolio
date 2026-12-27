@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { INK_SLOTS, inkFragment } from "../../lib/shaders/inkShader";
 
+import { isOff } from "../../lib/debugFlags";
+
 type InkCanvasProps = {
   /** Ink color as a hex string, e.g. "#1c5c47". */
   color: string;
@@ -65,6 +67,7 @@ const easeInOut = (x: number) =>
   x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 function createGl(canvas: HTMLCanvasElement): Gl | null {
+  if (isOff("ink")) return null;
   const gl = canvas.getContext("webgl", {
     alpha: true,
     premultipliedAlpha: true,

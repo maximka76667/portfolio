@@ -117,6 +117,61 @@
   );
 }
 
+/* Graffiti: painted over the headline, but only visible inside the circle
+   (same clip as the flipped headline). The tags stay put; the circle moves. */
+.poster-graffiti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: circle(
+    var(--r) at calc(var(--cx) - var(--ox))
+      calc(var(--cy) - var(--oy))
+  );
+}
+
+/* Each tag sets --x, --y, --size (design px) and --rot; phones also --mx,
+   --my (vw, dvh) and --ms (vw). */
+.poster-tag {
+  position: absolute;
+  left: calc(var(--x) * var(--s));
+  top: calc(var(--y) * var(--s));
+  font-size: calc(var(--size) * var(--s));
+  white-space: nowrap;
+  line-height: 1;
+  transform: rotate(var(--rot));
+}
+
+/* The color comes from the tag (--ink); the style only picks the font. */
+.poster-tag {
+  color: var(--ink);
+}
+
+/* Marker handwriting. */
+.poster-tag-marker {
+  font-family: var(--font-marker), cursive;
+}
+
+/* Spray paint: a soft haze of the same color around the letters. */
+.poster-tag-spray {
+  font-family: var(--font-spray), sans-serif;
+  text-shadow: 0 0 calc(var(--size) * 0.07 * var(--s)) var(--ink);
+}
+
+/* Phones: sizes and places follow the screen, not the 1440 stage. */
+@media (max-aspect-ratio: 1/1) {
+  .poster-tag {
+    left: calc(var(--mx) * 1vw);
+    top: calc(var(--my) * 1dvh);
+    font-size: calc(var(--ms) * 1vw);
+  }
+  .poster-tag-spray {
+    text-shadow: 0 0 calc(var(--ms) * 0.07vw) var(--ink);
+  }
+  .poster-tag-wide-only {
+    display: none;
+  }
+}
+
 /* Dark copy of the credits, clipped to the circle (viewport coords). */
 .poster-cut-layer {
   position: absolute;

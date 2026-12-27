@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { League_Gothic } from "next/font/google";
+import {
+  League_Gothic,
+  Permanent_Marker,
+  Rubik_Spray_Paint,
+} from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -22,6 +26,19 @@ const leagueGothic = League_Gothic({
   subsets: ["latin"],
 });
 
+// The two graffiti styles on the poster, to compare.
+const marker = Permanent_Marker({
+  weight: "400",
+  variable: "--font-marker",
+  subsets: ["latin"],
+});
+
+const spray = Rubik_Spray_Paint({
+  weight: "400",
+  variable: "--font-spray",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Maxim Grivennyy - Portfolio",
   description: "Maxim Grivennyy's portfolio",
@@ -35,7 +52,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${abrilFatface.variable} ${bricolageGrotesque.variable} ${leagueGothic.variable} h-full antialiased`}
+      className={`${abrilFatface.variable} ${bricolageGrotesque.variable} ${leagueGothic.variable} ${marker.variable} ${spray.variable} h-full antialiased`}
     >
       <body className="min-h-full">{children}</body>
     </html>
