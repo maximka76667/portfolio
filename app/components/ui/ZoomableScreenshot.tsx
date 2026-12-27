@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const LIGHTBOX_TRANSITION_MS = 200;
 
@@ -77,12 +78,18 @@ export default function ZoomableScreenshot({
           <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-background/60 [animation-duration:2s]" />
         </button>
       </div>
-      {mounted && (
+      {/* Drawn under <body>, outside every box on the page: inside the
+          picture's rounded box (or any screen layer) it was clipped to that
+          shape. */}
+      {mounted &&
+        createPortal(
         <div
-          className={`fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/90 p-6 transition-opacity duration-200 ease-out ${
+          className={`fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/90 p-6 transition-opacity duration-200 ease-out ${
             visible ? "opacity-100" : "opacity-0"
           }`}
           onClick={closeLightbox}
+          // The page changes screen on a wheel turn; not while this is open.
+          onWheel={(e) => e.stopPropagation()}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -113,7 +120,8 @@ export default function ZoomableScreenshot({
               <path d="m6 6 12 12" />
             </svg>
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
