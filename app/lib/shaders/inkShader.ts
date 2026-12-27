@@ -2,6 +2,12 @@
 export const INK_SLOTS = 3;
 
 /**
+ * A nebula flooding a card from the point where the cursor came in (it was
+ * ink once, and the flow is still ink-like: curls, veins and a torn edge).
+ * In space it is lit by the card's color: gas that goes from cool to warm,
+ * dark dust lanes, twinkling stars that show as the cloud reaches them, and a
+ * new star where the cursor came in. Details of the original ink follow.
+ *
  * Ink flooding a card from the point where the cursor came in. Uniforms:
  * uTime (s), uColor (vec3), and for each of the INK_SLOTS inks: uOrigins
  * (vec2, 0-1 from the top left: the entry point), uGrows (0 = nothing, 1 = the
@@ -105,30 +111,93 @@ vec4 ink(vec2 uv, float aspect, vec2 originUv, float grow, vec2 seed, float fade
   vec2 r = vec2(fbm(w * 3.0 + 5.0 * q + vec2(1.7, 9.2) + t * 0.8),
                 fbm(w * 3.0 + 5.0 * q + vec2(8.3, 2.8) - t * 0.7));
 
-  // The spread: large enough to cover the whole card from this point, even
-  // through the tearing. The edge is torn by the flow, more the farther from
-  // the entry point, so it starts near the point and ends up ragged.
+  // The spread, line by line. The ink is not one shape clipped by a growing
+  // circle: it is a handful of separate strands, each one calculated on its
+  // own. A strand leaves the entry point in its own direction, curves and
+  // wiggles by its own amounts, grows at its own speed and tapers toward its
+  // tip; two branches leave each strand part of the way along and drift away
+  // from it. Around every strand a soft halo widens as the ink grows, and
+  // where the halos overlap they merge into the body that fills the card. The
+  // vortex bends all of them, so they spiral out of the entry point.
   float farthest = length(vec2(max(origin.x, aspect - origin.x),
                                max(origin.y, 1.0 - origin.y)));
-  float reach = grow * (farthest + 1.0);
-  float d = rad - (r.x - 0.5) * 1.5 * min(1.0, rad * 1.4) - (q.y - 0.5) * 0.4 * min(1.0, rad);
-
-  // Random extra places where the ink also starts: new ones on every hover,
-  // each a little after the entry point (the delay is added to its distance),
-  // each torn by the same flow so it is just as ragged. The vortex and the
-  // threads stay built around the entry point.
-  for (int k = 0; k < 4; k++) {
+  float lines = 0.0;
+  float halo = 0.0;
+  float tips = 0.0;
+  // The card is a box the strands bounce in. A strand that reaches a wall
+  // comes back as its mirror image, which is the same as the strand carrying
+  // straight on into a mirrored copy of the card. So each pixel is measured
+  // against the strands from itself and from its four mirror images (across
+  // the left, right, top and bottom walls). Images the strands can't reach
+  // yet are skipped, which keeps the early spread cheap.
+  vec2 here = uv * vec2(aspect, 1.0);
+  float longest = grow * 1.35 * (farthest + 0.8);
+  for (int j = 0; j < 5; j++) {
+    vec2 spot = here;
+    if (j == 1) spot.x = -here.x;
+    else if (j == 2) spot.x = 2.0 * aspect - here.x;
+    else if (j == 3) spot.y = -here.y;
+    else if (j == 4) spot.y = 2.0 - here.y;
+    vec2 fromOrigin = spot - origin;
+    float rad = length(fromOrigin);
+    if (rad > longest) continue;
+    // The vortex bends the flow, here as at the real pixel.
+    float spin = (2.4 + 0.5 * sin(t * 1.7)) * exp(-rad * 1.4) + t * 0.6;
+    vec2 pt = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * fromOrigin;
+  for (int k = 0; k < 3; k++) {
     float fk = float(k);
-    vec2 start = vec2(hash(vec2(seed.x * 17.0 + fk, 1.3)) * aspect,
-                      hash(vec2(seed.y * 13.0 + fk, 2.7))) - origin;
-    float rk = length(p - start);
-    float dk = rk - (r.x - 0.5) * 1.5 * min(1.0, rk * 1.4) - (q.y - 0.5) * 0.4 * min(1.0, rk);
-    float delay = 0.2 + 0.5 * hash(vec2(seed.x * 5.0 + fk, seed.y * 9.0));
-    d = min(d, dk + delay);
+    float h0 = hash(vec2(seed.x * 31.0 + fk, seed.y * 7.0 + 1.0));
+    float h1 = hash(vec2(seed.y * 29.0 + fk, seed.x * 5.0 + 2.0));
+    float h2 = hash(vec2(fk * 3.7 + seed.x * 11.0, seed.y * 13.0 + 3.0));
+    float h3 = hash(vec2(fk * 5.1 + seed.y * 17.0, seed.x * 19.0 + 4.0));
+    float baseAngle = 6.2832 * (fk + h0 * 0.8) / 3.0;
+    float curl = (h1 - 0.5) * 3.2;
+    float wiggle = 0.25 + 0.35 * h2;
+    float frequency = 3.0 + 6.0 * h3;
+    float phase = h0 * 6.2832;
+    // Each strand grows at its own speed.
+    float strandFront = grow * (0.75 + 0.6 * h2) * (farthest + 0.8);
+    for (int b = 0; b < 2; b++) {
+      // b = 0 is the strand; 1 is the one branch that leaves it.
+      float start = 0.0;
+      float drift = 0.0;
+      float strandLength = strandFront;
+      float thin = 1.0;
+      if (b > 0) {
+        float hb = hash(vec2(fk * 7.3 + float(b) * 2.1 + seed.x * 3.0, seed.y * 9.0 + float(b)));
+        start = 0.15 + 0.45 * hb;
+        drift = (b == 1 ? 1.0 : -1.0) * (0.5 + 0.7 * hash(vec2(hb * 13.0, fk)));
+        strandLength = start + (strandFront - start) * 0.75;
+        thin = 0.6;
+      }
+      float angle = baseAngle + curl * rad
+                  + wiggle * sin(rad * frequency + phase) * min(1.0, rad * 2.0)
+                  + drift * max(rad - start, 0.0) * 2.2;
+      vec2 e = vec2(cos(angle), sin(angle));
+      // How far this point is from the strand's line, sideways; and whether
+      // it is on the strand's side of the entry point at all.
+      float lateral = pt.y * e.x - pt.x * e.y;
+      float onSide = smoothstep(0.0, 0.35, dot(pt, e) / max(rad, 0.0001));
+      // Between where the strand starts and its growing tip.
+      float along = smoothstep(strandLength, strandLength - 0.3, rad) * smoothstep(start - 0.02, start + 0.1, rad);
+      float taper = 1.0 - clamp(rad / max(strandLength, 0.01), 0.0, 1.0);
+      float coreWidth = (0.07 + 0.1 * taper) * thin;
+      float haloWidth = (0.12 + 0.5 * grow * grow) * thin * (0.4 + 0.6 * taper);
+      lines = max(lines, smoothstep(coreWidth, 0.0, abs(lateral)) * along * onSide);
+      halo = max(halo, smoothstep(haloWidth, 0.0, abs(lateral)) * along * onSide);
+      tips = max(tips, exp(-pow((rad - strandLength) / 0.05, 2.0))
+                       * smoothstep(coreWidth * 3.0, 0.0, abs(lateral))
+                       * onSide * step(0.01, grow));
+    }
   }
-  float body = smoothstep(reach, reach - 0.4, d);
-  float front = smoothstep(reach + 0.3, reach - 0.05, d) * (1.0 - body);
-  float ahead = smoothstep(reach - 0.05, reach + 0.12, d) * smoothstep(reach + 0.85, reach + 0.3, d);
+  }
+  // As it finishes, whatever the strands left out is filled in, so the ink
+  // ends up covering the whole card.
+  float filled = smoothstep(0.5, 0.95, grow);
+  float body = max(smoothstep(0.0, 0.8, halo), filled);
+  // The fringe where the halos fade out: threads and droplets show there.
+  float front = smoothstep(0.02, 0.25, halo) * (1.0 - smoothstep(0.25, 0.6, halo));
+  float ahead = front;
 
   // The flowing space the fine detail is sampled in.
   vec2 a = advect(w * 1.6 + 2.0 * r, t);
@@ -154,11 +223,12 @@ vec4 ink(vec2 uv, float aspect, vec2 originUv, float grow, vec2 seed, float fade
   float droplets = blob * rare * ahead;
   float bubbles = blob * step(0.9, hash(cell + 19.0)) * body;
 
-  float density = body * (0.12 + 0.2 * billow)
-                + threads * body * 0.8
-                + veins * body * 0.55
-                + hairs * body * 0.35
-                + front * threads * 0.9
+  float density = body * (0.14 + 0.28 * billow)
+                + threads * body * 0.45
+                + veins * body * 0.3
+                + hairs * body * 0.2
+                + front * threads * 0.6
+                + lines * 0.8
                 + droplets * 0.95;
   density = clamp(density, 0.0, 1.0);
   // The whole ink also fades as it withdraws (fade is 1 while it spreads), so
@@ -167,19 +237,53 @@ vec4 ink(vec2 uv, float aspect, vec2 originUv, float grow, vec2 seed, float fade
 
   // A faint highlight where the density changes quickly: the edges of every
   // vein and filament. (Without the browser feature, only the leading edge.)
-  float edge = clamp(front * 0.9 + body * smoothstep(reach - 0.4, reach - 0.02, d) * 0.7, 0.0, 1.0);
+  float edge = clamp(front * 0.9 + lines * 0.7, 0.0, 1.0);
 #ifdef GL_OES_standard_derivatives
   edge = clamp(length(vec2(dFdx(density), dFdy(density))) * 18.0, 0.0, 1.0);
 #endif
 
-  // Tone: deep in the thick parts, the card's color between, and light, thin
-  // and translucent at the edges and filaments.
-  vec3 deep = uColor * 0.35;
-  vec3 light = mix(uColor, vec3(0.96, 0.94, 0.9), 0.6);
+  // A nebula: gas that shifts from a cool tint to a warm glow across the
+  // cloud (both made from the card's color), dark dust lanes cutting through
+  // it, and glowing edges where it is thin.
+  // Close to the old ink: the card's own color does the work, with only a
+  // slight cool and warm lean.
+  vec3 cold = uColor * 0.35;
+  vec3 cool = mix(uColor, vec3(0.5, 0.6, 1.0), 0.12);
+  vec3 warm = mix(uColor, vec3(0.96, 0.94, 0.9), 0.55);
   float thick = clamp(billow * 0.9 + veins * 0.5, 0.0, 1.0);
-  vec3 color = mix(deep, uColor, thick);
-  color = mix(color, light, clamp(edge * 0.8 + hairs * 0.3 + droplets * 0.4 + bubbles * 0.5, 0.0, 1.0));
-  alpha *= 1.0 - 0.25 * hairs * (1.0 - thick);
+  vec3 gas = mix(cool, warm, smoothstep(0.3, 0.7, q.x));
+  float lanes = smoothstep(0.55, 0.78, fbm(a * 2.0 + 9.0)) * body;
+  vec3 color = mix(cold, gas, thick);
+  color = mix(color, cold, lanes * 0.7);
+  color += warm * (edge * 0.5 + hairs * 0.25 + droplets * 0.4);
+  alpha *= 1.0 - 0.45 * lanes;
+
+  // Stars: fixed on the card (they don't flow with the gas), twinkling, with
+  // a few bigger ones that have a faint cross. They show up as the nebula
+  // reaches them.
+  vec2 starSpace = uv * vec2(aspect, 1.0) * 38.0 + seed * 20.0;
+  vec2 starCell = floor(starSpace);
+  vec2 inStar = fract(starSpace) - 0.5;
+  float starRoll = hash(starCell);
+  vec2 starAt = (vec2(hash(starCell + 1.7), hash(starCell + 4.3)) - 0.5) * 0.6;
+  vec2 fromStar = inStar - starAt;
+  float twinkle = 0.6 + 0.4 * sin(uTime * (1.5 + 3.0 * hash(starCell + 9.1)) + starRoll * 6.28);
+  float small = step(0.9, starRoll) * smoothstep(0.12, 0.0, length(fromStar)) * twinkle;
+  float bigStar = step(0.985, starRoll);
+  float glare = bigStar * (smoothstep(0.3, 0.0, length(fromStar)) * 0.8 +
+      max(0.0, 1.0 - abs(fromStar.x) * 16.0) * max(0.0, 1.0 - abs(fromStar.y) * 2.2) * 0.6 +
+      max(0.0, 1.0 - abs(fromStar.y) * 16.0) * max(0.0, 1.0 - abs(fromStar.x) * 2.2) * 0.6) * twinkle;
+  float reached = body;
+  float stars = clamp(small + glare, 0.0, 1.0) * reached;
+
+  // A newly born star where the cursor came in, and a glow at the growing tip
+  // of every strand.
+  float core = exp(-rad * 9.0) * smoothstep(0.0, 0.1, grow);
+
+  vec3 starColor = vec3(1.0, 0.96, 0.9);
+  float shine = clamp(stars + core + tips * 0.8, 0.0, 1.0);
+  color = mix(color, starColor, shine);
+  alpha = max(alpha, shine * fade);
   return vec4(min(color, vec3(1.0)), alpha);
 }
 

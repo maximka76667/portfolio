@@ -67,11 +67,12 @@ export default function AnnotatedBlock({
     >
       <AnimatedText
         as="h3"
-        className={`font-condensed uppercase tracking-[0.18em] ${titleColorClassName} text-[max(1.5rem,2.1vw)] leading-none`}
+        className={`relative font-condensed uppercase tracking-[0.18em] ${titleColorClassName} text-[max(1.5rem,2.1vw)] leading-none`}
       >
+        {/* Hangs in the margin, so the title starts flush with the caption. */}
         <OrbAnchor
           color={titleColorClassName === "text-accent" ? "#1c5c47" : "#d9c2a0"}
-          className="mr-[0.5em] inline-block h-[0.5em] w-[0.5em] align-baseline -translate-y-[0.12em]"
+          className="absolute right-full top-1/2 mr-[0.5em] h-[0.5em] w-[0.5em] -translate-y-1/2"
         />
         {title}
       </AnimatedText>

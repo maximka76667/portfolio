@@ -7,10 +7,10 @@ type ProjectCardProps = {
   onClick: () => void;
   /** Layout and color classes of the card itself. */
   className: string;
-  /** Thumbnail shown behind the card. */
-  src: string;
+  /** Thumbnail shown behind the card (a card without one is just its color). */
+  src?: string;
   /** Classes of the veil over the thumbnail, including its hover change. */
-  veilClassName: string;
+  veilClassName?: string;
   /** Hex color of the ink that fills the card while the cursor is on it. */
   inkColor: string;
   /** The text block, kept above the ink. */
@@ -18,10 +18,10 @@ type ProjectCardProps = {
 };
 
 /**
- * A project card. While a mouse is on it, ink flows in from the point where
- * the cursor came in, swirling out until it fills the card, and stops at the
- * card's edge. It withdraws when the cursor leaves. Touch and phones keep the
- * plain card.
+ * A card (a project, a pillar). While a mouse is on it, ink flows in from the
+ * point where the cursor came in, swirling out until it fills the card, and
+ * stops at the card's edge. It withdraws when the cursor leaves. Touch and
+ * phones keep the plain card.
  */
 export default function ProjectCard({
   onClick,
@@ -57,15 +57,19 @@ export default function ProjectCard({
       onPointerLeave={onLeave}
       className={`group relative overflow-hidden cursor-pointer ${className}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <div
-        className={`absolute inset-0 ${veilClassName} transition-colors duration-300`}
-      />
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
+      {veilClassName && (
+        <div
+          className={`absolute inset-0 ${veilClassName} transition-colors duration-300`}
+        />
+      )}
       <InkCanvas
         color={inkColor}
         active={open}
