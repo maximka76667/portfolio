@@ -4,7 +4,7 @@ import OrbAnchor from "../ui/OrbAnchor";
 
 export default function OsCompatibilityIntroContent() {
   return (
-    <div className="flex flex-col items-center gap-12 px-(--margin) text-center">
+    <div className="flex w-full flex-col items-center gap-12 px-(--margin) text-center">
       <OrbAnchor
         color="#144233"
         textured
@@ -12,7 +12,7 @@ export default function OsCompatibilityIntroContent() {
       />
       <AnimatedText
         as="h1"
-        className="font-display text-background leading-[0.9] [font-size:min(16vw,20dvh)]"
+        className="font-display text-background leading-[0.9] [font-size:min(11vw,15dvh)] sm:[font-size:min(16vw,20dvh)]"
       >
         OS Compatibility
       </AnimatedText>

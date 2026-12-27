@@ -44,7 +44,7 @@ export const FLIGHT_SIZE_PX = 22;
  * flies toward one. Big like this it inverts whatever is under it, text
  * included.
  */
-export const REST_SIZE_PX = 440;
+export const REST_SIZE_PX = 320;
 
 /**
  * A spot up to this wide (px) is a title's dot: the circle itself rests there.
@@ -55,7 +55,12 @@ export const TITLE_DOT_MAX_PX = 120;
 
 /** The circle's size for a spot: big on a title dot, a dot's size elsewhere. */
 function circleSize(spotSize: number) {
-  if (spotSize > 0 && spotSize <= TITLE_DOT_MAX_PX) return REST_SIZE_PX;
+  if (spotSize > 0 && spotSize <= TITLE_DOT_MAX_PX) {
+    // On a phone it is much smaller: about a quarter of the screen's width.
+    return window.innerWidth < 768
+      ? Math.round(window.innerWidth * 0.28)
+      : REST_SIZE_PX;
+  }
   return Math.min(spotSize, FLIGHT_SIZE_PX);
 }
 

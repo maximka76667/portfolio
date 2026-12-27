@@ -50,18 +50,19 @@ export default function PillarPageHeader({
     >
       <AnimatedText
         as="h1"
-        className={`font-display ${pillarColorClassName} text-[max(clamp(3.75rem,15vw,6rem),6.667vw)] leading-none`}
+        className={`font-display ${pillarColorClassName} text-[max(min(11vw,6rem),6.667vw)] leading-none`}
       >
         {pillar}
       </AnimatedText>
       <AnimatedText
         as="h2"
         delay={0.15}
-        className={`font-display ${titleColorClassName} text-[max(clamp(1.875rem,7.5vw,3rem),calc(5vw-24px))] leading-[1.1] underline ${decorationClassName} decoration-4 underline-offset-8`}
+        className={`relative font-display ${titleColorClassName} text-[max(clamp(1.875rem,7.5vw,3rem),calc(5vw-24px))] leading-[1.1] underline ${decorationClassName} decoration-4 underline-offset-8`}
       >
+        {/* Hangs in the margin, so the title has no gap where the dot is. */}
         <OrbAnchor
           color={dotColor}
-          className="mr-[0.35em] inline-block h-[0.45em] w-[0.45em] align-middle"
+          className="absolute right-full top-1/2 mr-[0.35em] h-[0.45em] w-[0.45em] -translate-y-1/2"
         />
         {title}
       </AnimatedText>

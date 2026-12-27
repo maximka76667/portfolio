@@ -4,7 +4,7 @@ import OrbAnchor from "../ui/OrbAnchor";
 
 export default function UiUxIntroContent() {
   return (
-    <div className="flex flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
+    <div className="flex w-full flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
       <OrbAnchor
         color="#e4ded4"
         textured

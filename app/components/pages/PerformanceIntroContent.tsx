@@ -4,7 +4,7 @@ import OrbAnchor from "../ui/OrbAnchor";
 
 export default function PerformanceIntroContent() {
   return (
-    <div className="flex flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
+    <div className="flex w-full flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
       <OrbAnchor
         color="#2b2b28"
         textured
@@ -12,7 +12,7 @@ export default function PerformanceIntroContent() {
       />
       <AnimatedText
         as="h1"
-        className="font-display text-background leading-[0.9] [font-size:min(16vw,20dvh)]"
+        className="font-display text-background leading-[0.9] [font-size:min(13vw,18dvh)] sm:[font-size:min(16vw,20dvh)]"
       >
         Performance
       </AnimatedText>
