@@ -7,6 +7,7 @@ export default function UiUxIntroContent() {
     <div className="flex flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
       <OrbAnchor
         color="#e4ded4"
+        textured
         className="absolute left-[74%] top-[40%] -z-10 h-[min(105vw,92dvh)] w-[min(105vw,92dvh)] -translate-x-1/2 -translate-y-1/2"
       />
       <AnimatedText

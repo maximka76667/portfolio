@@ -7,6 +7,7 @@ export default function PerformanceIntroContent() {
     <div className="flex flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
       <OrbAnchor
         color="#2b2b28"
+        textured
         className="absolute left-[26%] top-[62%] -z-10 h-[min(105vw,92dvh)] w-[min(105vw,92dvh)] -translate-x-1/2 -translate-y-1/2"
       />
       <AnimatedText

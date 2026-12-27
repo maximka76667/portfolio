@@ -7,6 +7,7 @@ export default function OsCompatibilityIntroContent() {
     <div className="flex flex-col items-center gap-12 px-(--margin) text-center">
       <OrbAnchor
         color="#144233"
+        textured
         className="absolute left-[70%] top-[64%] -z-10 h-[min(105vw,92dvh)] w-[min(105vw,92dvh)] -translate-x-1/2 -translate-y-1/2"
       />
       <AnimatedText

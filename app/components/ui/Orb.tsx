@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import gsap from "gsap";
+import OrbTrail from "./OrbTrail";
 
 /** Where the dot rests: center in viewport pixels, diameter, and CSS color. */
 export type OrbSpot = { x: number; y: number; size: number; color: string };
@@ -23,6 +24,11 @@ export type OrbHandle = {
       bloomAt?: number;
     },
   ) => void;
+  /**
+   * The dot stays and rests on a spot that may move (a title scrolling): it
+   * keeps matching it every frame until it is moved or hidden.
+   */
+  rest: (spot: () => OrbSpot) => void;
   /** Hides the dot (it has landed on a page disc, or has nowhere to be). */
   hide: () => void;
   /** Whether the dot is currently visible, flying or resting. */
@@ -31,8 +37,27 @@ export type OrbHandle = {
   setLanded: (element: HTMLElement | null) => void;
 };
 
-/** Diameter of the circle while it flies (px); it is above all content then. */
+/** Diameter of the circle at either end of a flight (px). */
 export const FLIGHT_SIZE_PX = 22;
+/**
+ * The diameter the circle has (px) while it rests on a title's small dot, and
+ * flies toward one. Big like this it inverts whatever is under it, text
+ * included.
+ */
+export const REST_SIZE_PX = 440;
+
+/**
+ * A spot up to this wide (px) is a title's dot: the circle itself rests there.
+ * Anything wider is a page disc (behind the text), which grows out of the
+ * circle instead. Title dots scale with their title, so this is generous.
+ */
+export const TITLE_DOT_MAX_PX = 120;
+
+/** The circle's size for a spot: big on a title dot, a dot's size elsewhere. */
+function circleSize(spotSize: number) {
+  if (spotSize > 0 && spotSize <= TITLE_DOT_MAX_PX) return REST_SIZE_PX;
+  return Math.min(spotSize, FLIGHT_SIZE_PX);
+}
 
 // Scroll drift: how far the dot is dragged per scrolled pixel, and the cap.
 const DRIFT_PER_PIXEL = 0.2;
@@ -54,28 +79,62 @@ const BIG_DISC_PX = 200;
 const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
   const outerRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
+  const fadeRef = useRef<HTMLDivElement>(null);
   const landedRef = useRef<HTMLElement | null>(null);
   const shownRef = useRef(false);
   const flightRef = useRef(0);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const followRef = useRef<(() => void) | null>(null);
+
+  const stopFollow = () => {
+    if (followRef.current) gsap.ticker.remove(followRef.current);
+    followRef.current = null;
+  };
+
+  useEffect(() => stopFollow, []);
 
   useImperativeHandle(ref, () => ({
+    rest(spot) {
+      const outer = outerRef.current;
+      const disc = discRef.current;
+      if (!outer || !disc) return;
+      flightRef.current++;
+      timelineRef.current?.kill();
+      timelineRef.current = null;
+      stopFollow();
+      shownRef.current = true;
+      gsap.set(outer, { opacity: 1 });
+      const follow = () => {
+        const s = spot();
+        gsap.set(outer, { x: s.x, y: s.y });
+        const size = circleSize(s.size);
+        gsap.set(disc, {
+          width: size,
+          height: size,
+          backgroundColor: s.color,
+        });
+      };
+      follow();
+      followRef.current = follow;
+      gsap.ticker.add(follow);
+    },
     moveTo(spot, options = {}) {
       const outer = outerRef.current;
       const disc = discRef.current;
       if (!outer || !disc) return;
+      stopFollow();
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
       const flight = ++flightRef.current;
       timelineRef.current?.kill();
       timelineRef.current = null;
-      // In flight the circle is above everything, so it stays a small dot;
-      // a big page disc grows from this dot once it has landed.
+      // Toward a title's small dot it grows big; toward a big page disc it
+      // stays a small dot, and the page disc grows from it once it has landed.
       const rawSpot = typeof spot === "function" ? spot : () => spot;
       const getSpot = (): OrbSpot => {
         const s = rawSpot();
-        return { ...s, size: Math.min(s.size, FLIGHT_SIZE_PX) };
+        return { ...s, size: circleSize(s.size) };
       };
       const first = getSpot();
       shownRef.current = true;
@@ -158,6 +217,7 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       flightRef.current++;
       timelineRef.current?.kill();
       timelineRef.current = null;
+      stopFollow();
       shownRef.current = false;
       gsap.set(outer, { opacity: 0 });
     },
@@ -246,12 +306,28 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       }, DRIFT_RELEASE_MS);
     };
 
+    // Over anything marked data-hides-orb (an image that is revealed by
+    // hovering) the circle fades out of the way, and back when the pointer leaves.
+    const fade = fadeRef.current;
+    const onOver = (e: PointerEvent) => {
+      if (!fade || !(e.target instanceof Element)) return;
+      const over = !!e.target.closest("[data-hides-orb]");
+      gsap.to(fade, {
+        opacity: over ? 0 : 1,
+        duration: 0.25,
+        ease: "power2.out",
+        overwrite: true,
+      });
+    };
+
+    window.addEventListener("pointerover", onOver, { passive: true });
     window.addEventListener("pointerdown", onDown, { capture: true });
     window.addEventListener("pointerup", onUp, { capture: true });
     window.addEventListener("pointercancel", onUp, { capture: true });
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       window.clearTimeout(releaseTimer);
+      window.removeEventListener("pointerover", onOver);
       window.removeEventListener("pointerdown", onDown, { capture: true });
       window.removeEventListener("pointerup", onUp, { capture: true });
       window.removeEventListener("pointercancel", onUp, { capture: true });
@@ -265,11 +341,14 @@ const Orb = forwardRef<OrbHandle>(function Orb(_props, ref) {
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-10 opacity-0"
     >
-      <div
-        ref={discRef}
-        className="rounded-full"
-        style={{ width: 0, height: 0 }}
-      />
+      <div ref={fadeRef}>
+        <div
+          ref={discRef}
+          className="rounded-full"
+          style={{ width: 0, height: 0 }}
+        />
+        <OrbTrail outerRef={outerRef} discRef={discRef} />
+      </div>
     </div>
   );
 });

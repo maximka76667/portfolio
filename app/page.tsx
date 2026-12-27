@@ -15,7 +15,11 @@ import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
 import { breadcrumbTrails } from "./lib/breadcrumbTrails";
 import ProgressSidebar from "./components/ui/ProgressSidebar";
-import Orb, { FLIGHT_SIZE_PX, type OrbHandle } from "./components/ui/Orb";
+import Orb, {
+  FLIGHT_SIZE_PX,
+  TITLE_DOT_MAX_PX,
+  type OrbHandle,
+} from "./components/ui/Orb";
 import { posterSpot } from "./lib/orbSpot";
 import { getIris } from "./lib/screenIris";
 import { ScreenActiveProvider } from "./lib/ScreenActiveContext";
@@ -111,12 +115,19 @@ export default function Home() {
   /** The flying circle has arrived: the page's own disc takes its place. */
   const landOn = useCallback(
     (element: HTMLElement) => {
-      bloom(element);
       landedRef.current = element;
+      if (element.getBoundingClientRect().width <= TITLE_DOT_MAX_PX) {
+        // A small dot: the flying ink stays and rests on it (the page's own
+        // plain dot stays hidden), following it as the page scrolls.
+        orbRef.current?.setLanded(null);
+        orbRef.current?.rest(() => spotOfAnchor(element));
+        return;
+      }
+      bloom(element);
       orbRef.current?.setLanded(element);
       orbRef.current?.hide();
     },
-    [bloom],
+    [bloom, spotOfAnchor],
   );
 
   /**
@@ -127,7 +138,7 @@ export default function Home() {
     const element = landedRef.current;
     if (!element) return null;
     const spot = spotOfAnchor(element);
-    if (spot.size <= FLIGHT_SIZE_PX) {
+    if (spot.size <= TITLE_DOT_MAX_PX) {
       element.style.visibility = "hidden";
       delete element.dataset.bloomed;
     }
@@ -201,7 +212,7 @@ export default function Home() {
             onArrive: () => (anchor ? landOn(anchor) : orb.hide()),
             // A big disc starts to bloom while the dot is still arriving.
             onBloom:
-              anchor && anchor.getBoundingClientRect().width > FLIGHT_SIZE_PX
+              anchor && anchor.getBoundingClientRect().width > TITLE_DOT_MAX_PX
                 ? () => bloom(anchor)
                 : undefined,
             bloomAt: 0.45,

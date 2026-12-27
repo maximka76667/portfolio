@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { registerIris } from "../../lib/screenIris";
 import { useFitText } from "../../lib/useFitText";
+import BleedCanvas from "../ui/BleedCanvas";
 import HeadlineLines from "../HeadlineLines";
 import PosterCredits from "../PosterCredits";
 import "../StatementContent.css";
@@ -155,7 +156,9 @@ export default function StatementContent() {
   return (
     <div ref={posterRef} className="poster">
       <div className="poster-stage">
-        <span className="poster-circle" />
+        <span className="poster-circle">
+          <BleedCanvas />
+        </span>
         <h1 className="poster-headline">
           <HeadlineLines />
         </h1>

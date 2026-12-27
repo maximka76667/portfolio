@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { HandTapIcon } from "@phosphor-icons/react/dist/csr/HandTap";
 import AnimatedText from "./AnimatedText";
+import OrbAnchor from "./OrbAnchor";
 
 type ProjectOverviewProps = {
   name: string;
@@ -49,6 +50,7 @@ export default function ProjectOverview({
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-(--margin) md:relative md:gap-0 3xl:max-w-6xl 4xl:max-w-7xl">
       <div
+        data-hides-orb
         className="relative aspect-video rounded-lg overflow-hidden bg-zinc-200 flex items-center justify-center"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -87,6 +89,10 @@ export default function ProjectOverview({
         }`}
       >
         <AnimatedText as="h1" className="font-display text-4xl sm:text-6xl">
+          <OrbAnchor
+            color="#1c5c47"
+            className="mr-[0.3em] inline-block h-[0.4em] w-[0.4em] align-middle"
+          />
           {name}
         </AnimatedText>
         <AnimatedText
