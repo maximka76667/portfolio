@@ -12,6 +12,11 @@ type InkCanvasProps = {
   originX: number;
   /** 0 top to 1 bottom. */
   originY: number;
+  /**
+   * Inverted: the parent is covered in `color` (75% opaque) and the spread is
+   * a hole in that cover, revealing what is under it. Used to reveal an image.
+   */
+  invert?: boolean;
 };
 
 // A spread eases toward full (ms, time constant); a withdrawal takes exactly
@@ -107,6 +112,7 @@ function createGl(canvas: HTMLCanvasElement): Gl | null {
     "uGrows",
     "uSeeds",
     "uFades",
+    "uInvert",
   ]) {
     uniforms[name] = gl.getUniformLocation(program, name);
   }
@@ -133,6 +139,7 @@ export default function InkCanvas({
   active,
   originX,
   originY,
+  invert = false,
 }: InkCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<Gl | null>(null);
@@ -144,8 +151,8 @@ export default function InkCanvas({
   const framesRef = useRef({ total: 0, count: 0 });
   const inksRef = useRef<Ink[]>([]);
   // The latest props, read inside the animation loop and the effects.
-  const propsRef = useRef({ color, active, originX, originY });
-  propsRef.current = { color, active, originX, originY };
+  const propsRef = useRef({ color, active, originX, originY, invert });
+  propsRef.current = { color, active, originX, originY, invert };
   // Starts the animation loop; set once the canvas is ready.
   const startRef = useRef<() => void>(() => {});
 
@@ -194,6 +201,7 @@ export default function InkCanvas({
       gl.uniform1fv(uniforms.uGrows, grows);
       gl.uniform2fv(uniforms.uSeeds, seeds);
       gl.uniform1fv(uniforms.uFades, fades);
+      gl.uniform1f(uniforms.uInvert, propsRef.current.invert ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -260,8 +268,9 @@ export default function InkCanvas({
         // Nothing left: clear and stop until the next hover.
         loop.last = 0;
         loop.raf = 0;
+        // (Inverted, the cover has just been drawn whole, and stays.)
         const g = glRef.current;
-        if (g) {
+        if (g && !propsRef.current.invert) {
           g.gl.clearColor(0, 0, 0, 0);
           g.gl.clear(g.gl.COLOR_BUFFER_BIT);
         }
@@ -276,7 +285,25 @@ export default function InkCanvas({
       if (!loop.raf) loop.raf = requestAnimationFrame(tick);
     };
 
+    // Inverted, the cover has to be there from the start (and kept the right
+    // size), not only while something is spreading.
+    let observer: ResizeObserver | undefined;
+    if (propsRef.current.invert) {
+      glRef.current = createGl(canvas);
+      if (glRef.current) {
+        resize();
+        draw();
+        observer = new ResizeObserver(() => {
+          if (loop.raf) return;
+          resize();
+          draw();
+        });
+        observer.observe(canvas);
+      }
+    }
+
     return () => {
+      observer?.disconnect();
       cancelAnimationFrame(loop.raf);
       loop.raf = 0;
       loop.last = 0;
