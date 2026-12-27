@@ -15,6 +15,8 @@ import Breadcrumbs from "./components/ui/Breadcrumbs";
 import { screenDefs } from "./lib/screenDefs";
 import { breadcrumbTrails } from "./lib/breadcrumbTrails";
 import ProgressSidebar from "./components/ui/ProgressSidebar";
+import Orb, { FLIGHT_SIZE_PX, type OrbHandle } from "./components/ui/Orb";
+import { posterSpot } from "./lib/orbSpot";
 import { getIris } from "./lib/screenIris";
 import { ScreenActiveProvider } from "./lib/ScreenActiveContext";
 import { getInitialScreenIndex, getHintState } from "./lib/navigation";
@@ -36,6 +38,7 @@ export default function Home() {
   // transition starts).
   const [shownIndex, setShownIndex] = useState(0);
   const hintRef = useRef<HTMLDivElement>(null);
+  const orbRef = useRef<OrbHandle>(null);
   const screenCount = screenDefs.length;
   const keyToIndex = useMemo(
     () => new Map(screenDefs.map((s, i) => [s.key, i])),
@@ -56,6 +59,83 @@ export default function Home() {
     [screenCount],
   );
 
+  // The page disc the circle is resting on, if any.
+  const landedRef = useRef<HTMLElement | null>(null);
+  // The disc the circle is on, or flying to (it can change while scrolling).
+  const targetAnchorRef = useRef<HTMLElement | null>(null);
+
+  const anchorOf = useCallback(
+    (index: number) =>
+      layerRefs.current[index]?.querySelector<HTMLElement>(
+        "[data-orb-anchor]",
+      ) ?? null,
+    [],
+  );
+
+  const spotOfAnchor = useCallback((element: HTMLElement) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      size: rect.width,
+      color: getComputedStyle(element).backgroundColor,
+    };
+  }, []);
+
+  /**
+   * Shows a page disc. One bigger than the flying dot grows out of the dot,
+   * behind the text. Safe to call twice: it only blooms once per landing.
+   */
+  const bloom = useCallback((element: HTMLElement) => {
+    if (element.dataset.bloomed) return;
+    element.dataset.bloomed = "1";
+    element.style.visibility = "visible";
+    const size = element.getBoundingClientRect().width;
+    if (
+      size > FLIGHT_SIZE_PX &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      gsap.fromTo(
+        element,
+        { scale: FLIGHT_SIZE_PX / size },
+        {
+          scale: 1,
+          duration: 0.65,
+          ease: "back.out(0.9)",
+          overwrite: "auto",
+        },
+      );
+    }
+  }, []);
+
+  /** The flying circle has arrived: the page's own disc takes its place. */
+  const landOn = useCallback(
+    (element: HTMLElement) => {
+      bloom(element);
+      landedRef.current = element;
+      orbRef.current?.setLanded(element);
+      orbRef.current?.hide();
+    },
+    [bloom],
+  );
+
+  /**
+   * Takes the circle off its page disc; returns the disc's spot, if any. A big
+   * disc stays where it is: it belongs to the page and leaves with it.
+   */
+  const liftOff = useCallback(() => {
+    const element = landedRef.current;
+    if (!element) return null;
+    const spot = spotOfAnchor(element);
+    if (spot.size <= FLIGHT_SIZE_PX) {
+      element.style.visibility = "hidden";
+      delete element.dataset.bloomed;
+    }
+    landedRef.current = null;
+    orbRef.current?.setLanded(null);
+    return spot;
+  }, [spotOfAnchor]);
+
   const goTo = useCallback(
     (next: number) => {
       if (
@@ -71,6 +151,67 @@ export default function Home() {
       if (!animatingLayer) return;
       const goingForward = next > indexRef.current;
       animatingRef.current = true;
+      // Where the wipe opens or closes: the screen's own choice (the poster's
+      // circle), else the click point, else a rule-of-thirds power point: upper
+      // right going forward (with the reading direction), lower left going back.
+      const wipeOrigin = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const own = getIris(screenDefs[from].key)?.origin();
+        const recent = performance.now() - originRef.current.time < 1000;
+        return (
+          own ??
+          (recent
+            ? originRef.current
+            : goingForward
+              ? { x: (w * 2) / 3, y: h / 3 }
+              : { x: w / 3, y: (h * 2) / 3 })
+        );
+      };
+
+      // The circle: it takes off from the disc it rests on (or from the poster
+      // circle, or from the wipe's origin) and flies to the disc on the
+      // destination, where the page disc takes over. A screen without a disc
+      // lets it shrink away.
+      const orb = orbRef.current;
+      if (orb) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const start =
+          liftOff() ?? (indexRef.current === 0 ? posterSpot(vw, vh) : null);
+        const anchor = next === 0 ? null : anchorOf(next);
+        // The destination's disc starts hidden; it appears when the circle lands.
+        if (anchor) {
+          anchor.style.visibility = "hidden";
+          delete anchor.dataset.bloomed;
+        }
+        targetAnchorRef.current = anchor;
+        // Where it is headed, read live so a moving target is still hit.
+        const goal = next === 0 ? posterSpot(vw, vh) : null;
+        const goalOf = anchor ? () => spotOfAnchor(anchor) : goal;
+        if (start) {
+          orb.moveTo(start, { instant: true });
+        } else if (!orb.isShown() && goalOf) {
+          const o = wipeOrigin();
+          const color = typeof goalOf === "function" ? goalOf().color : goalOf.color;
+          orb.moveTo({ x: o.x, y: o.y, size: 0, color }, { instant: true });
+        }
+        if (goalOf) {
+          orb.moveTo(goalOf, {
+            onArrive: () => (anchor ? landOn(anchor) : orb.hide()),
+            // A big disc starts to bloom while the dot is still arriving.
+            onBloom:
+              anchor && anchor.getBoundingClientRect().width > FLIGHT_SIZE_PX
+                ? () => bloom(anchor)
+                : undefined,
+            bloomAt: 0.45,
+          });
+        } else if (start) {
+          orb.moveTo({ ...start, size: 0 }, { onArrive: () => orb.hide() });
+        } else {
+          orb.hide();
+        }
+      }
       // Low priority: a redraw here must never hold up the wipe's first frame.
       startTransition(() => {
         setActiveScreens((prev) => new Set(prev).add(next));
@@ -110,18 +251,7 @@ export default function Home() {
       const iris = () => {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        // Origin: the screen's own choice (the poster's circle), else the click
-        // point, else a rule-of-thirds power point: upper right going forward
-        // (with the reading direction), lower left going back.
-        const own = getIris(screenDefs[from].key)?.origin();
-        const recent = performance.now() - originRef.current.time < 1000;
-        const { x, y } =
-          own ??
-          (recent
-            ? originRef.current
-            : goingForward
-              ? { x: (w * 2) / 3, y: h / 3 }
-              : { x: w / 3, y: (h * 2) / 3 });
+        const { x, y } = wipeOrigin();
         const far =
           Math.max(
             Math.hypot(x, y),
@@ -157,7 +287,7 @@ export default function Home() {
       else iris();
       window.history.replaceState(null, "", `?screen=${next + 1}`);
     },
-    [screenCount, updateHint],
+    [screenCount, updateHint, anchorOf, spotOfAnchor, landOn, liftOff, bloom],
   );
 
   const goToKey = useCallback(
@@ -173,6 +303,10 @@ export default function Home() {
     updateHint(initial);
     setActiveScreens(new Set([initial]));
     setShownIndex(initial);
+    // Opening on a screen with a disc: it is simply there.
+    const initialAnchor = initial ? anchorOf(initial) : null;
+    if (initialAnchor) landOn(initialAnchor);
+    targetAnchorRef.current = initialAnchor;
     if (!initial) return;
     indexRef.current = initial;
     layerRefs.current.slice(0, initial).forEach((el) => {
@@ -180,7 +314,7 @@ export default function Home() {
       gsap.set(el, { opacity: 0 });
       el.style.pointerEvents = "none";
     });
-  }, [screenCount, updateHint]);
+  }, [screenCount, updateHint, anchorOf, landOn]);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -219,6 +353,49 @@ export default function Home() {
       originRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
     };
 
+    // Magnetic circle: on the scrolling pages it follows you, flying to the
+    // title nearest the middle of the screen.
+    let followFrame = 0;
+    const followTitles = () => {
+      followFrame = 0;
+      const index = indexRef.current;
+      if (animatingRef.current || !screenDefs[index].scrollable) return;
+      const anchors = Array.from(
+        layerRefs.current[index]?.querySelectorAll<HTMLElement>(
+          "[data-orb-anchor]",
+        ) ?? [],
+      );
+      if (anchors.length < 2) return;
+      const middle = window.innerHeight / 2;
+      const distance = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return Math.abs(r.top + r.height / 2 - middle);
+      };
+      const nearest = anchors.reduce((a, b) =>
+        distance(b) < distance(a) ? b : a,
+      );
+      const current = targetAnchorRef.current;
+      // Hysteresis, so it doesn't flicker between two titles.
+      if (nearest === current) return;
+      if (current && distance(current) - distance(nearest) < 40) return;
+      const orb = orbRef.current;
+      if (!orb) return;
+      targetAnchorRef.current = nearest;
+      nearest.style.visibility = "hidden";
+      const start = liftOff();
+      if (start) orb.moveTo(start, { instant: true });
+      orb.moveTo(() => spotOfAnchor(nearest), {
+        onArrive: () => landOn(nearest),
+      });
+    };
+    const onScrollFollow = () => {
+      if (!followFrame) followFrame = requestAnimationFrame(followTitles);
+    };
+
+    window.addEventListener("scroll", onScrollFollow, {
+      capture: true,
+      passive: true,
+    });
     window.addEventListener("pointerdown", onPointerDown, { capture: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -226,6 +403,8 @@ export default function Home() {
 
     return () => {
       document.body.style.overflow = "";
+      cancelAnimationFrame(followFrame);
+      window.removeEventListener("scroll", onScrollFollow, { capture: true });
       window.removeEventListener("pointerdown", onPointerDown, {
         capture: true,
       });
@@ -233,7 +412,7 @@ export default function Home() {
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
     };
-  }, [goTo]);
+  }, [goTo, spotOfAnchor, liftOff, landOn]);
 
   const handleAdvance = useCallback(
     () => goTo(indexRef.current + 1),
@@ -266,7 +445,7 @@ export default function Home() {
         return (
           <Screen
             key={screen.key}
-            ref={isLast ? undefined : setLayerRef(idx)}
+            ref={setLayerRef(idx)}
             onClick={
               screen.advanceOnClick === false ? undefined : handleAdvance
             }
@@ -281,10 +460,11 @@ export default function Home() {
           </Screen>
         );
       })}
+      <Orb ref={orbRef} />
       <ProgressSidebar index={shownIndex} />
       <div
         ref={hintRef}
-        className="fixed bottom-(--margin) right-(--margin) z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 font-condensed text-base uppercase tracking-[0.08em] text-background backdrop-blur pointer-events-none [&_span]:leading-none"
+        className="fixed bottom-(--margin) left-1/2 -translate-x-1/2 z-20 hidden items-center gap-2 rounded-full bg-foreground/60 px-4 py-2 font-condensed text-base uppercase tracking-[0.08em] text-background backdrop-blur pointer-events-none [&_span]:leading-none"
       />
     </div>
   );

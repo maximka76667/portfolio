@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import AnimatedText from "./AnimatedText";
+import OrbAnchor from "./OrbAnchor";
 
 type PillarPageHeaderProps = {
   pillar: string;
@@ -36,6 +37,10 @@ export default function PillarPageHeader({
   textColorClassName = "text-foreground",
 }: PillarPageHeaderProps) {
   const isRight = side === "right";
+  // The small circle that lands before the project title. Titles in the
+  // light text color are on the dark and green pages, where the accent
+  // green would not show.
+  const dotColor = titleColorClassName === "text-background" ? "#d9c2a0" : "#1c5c47";
 
   return (
     <div
@@ -54,6 +59,10 @@ export default function PillarPageHeader({
         delay={0.15}
         className={`font-display ${titleColorClassName} text-[max(clamp(1.875rem,7.5vw,3rem),calc(5vw-24px))] leading-[1.1] underline ${decorationClassName} decoration-4 underline-offset-8`}
       >
+        <OrbAnchor
+          color={dotColor}
+          className="mr-[0.35em] inline-block h-[0.45em] w-[0.45em] align-middle"
+        />
         {title}
       </AnimatedText>
       <AnimatedText

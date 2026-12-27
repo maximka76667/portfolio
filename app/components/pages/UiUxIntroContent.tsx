@@ -1,9 +1,14 @@
 import TextHighlight from "../ui/TextHighlight";
 import AnimatedText from "../ui/AnimatedText";
+import OrbAnchor from "../ui/OrbAnchor";
 
 export default function UiUxIntroContent() {
   return (
     <div className="flex flex-col items-center gap-12 px-(--margin) text-center max-w-3xl">
+      <OrbAnchor
+        color="#e4ded4"
+        className="absolute left-[74%] top-[40%] -z-10 h-[min(105vw,92dvh)] w-[min(105vw,92dvh)] -translate-x-1/2 -translate-y-1/2"
+      />
       <AnimatedText
         as="h1"
         className="font-display text-foreground text-4xl sm:text-6xl 3xl:text-[12rem]"

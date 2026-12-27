@@ -1,4 +1,5 @@
 import AnimatedText from "../ui/AnimatedText";
+import ProjectCard from "../ui/ProjectCard";
 
 type ProjectsIntroContentProps = {
   onSelectHyperloop: () => void;
@@ -21,17 +22,13 @@ export default function ProjectsIntroContent({
       </AnimatedText>
       <div className="mx-6 mb-6 flex flex-1 flex-col gap-2 overflow-hidden rounded-lg md:mx-12 md:mb-12 md:h-[55vh] md:flex-none md:flex-row md:gap-0">
         {/* Hyperloop Control Station — top-left corner */}
-        <div
+        <ProjectCard
           onClick={onSelectHyperloop}
-          className="group relative flex-1 w-full bg-foreground overflow-hidden cursor-pointer md:h-full md:w-1/2 md:flex-none"
+          src="/media/hyperloop/thumbnail.png"
+          className="flex-1 w-full bg-foreground md:h-full md:w-1/2 md:flex-none"
+          veilClassName="bg-foreground/75 md:bg-foreground/95 md:group-hover:bg-foreground/75"
+          inkColor="#1c5c47"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/media/hyperloop/thumbnail.png"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-foreground/75 md:bg-foreground/95 md:group-hover:bg-foreground/75 transition-colors duration-300" />
           <div className="absolute top-0 left-0 p-4 md:p-6 flex flex-col items-start">
             <div className="grid grid-rows-[1fr] md:grid-rows-[0fr] md:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-300 w-64 max-w-xs">
               <div className="overflow-hidden">
@@ -44,20 +41,16 @@ export default function ProjectsIntroContent({
               Hyperloop Control Station
             </p>
           </div>
-        </div>
+        </ProjectCard>
         <div className="contents md:flex md:h-full md:w-1/2 md:flex-col">
           {/* swiss-kyle */}
-          <div
+          <ProjectCard
             onClick={onSelectSwissKyle}
-            className="group relative flex-1 w-full bg-background overflow-hidden cursor-pointer md:h-1/2 md:flex-none"
+            src="/media/swiss-kyle/thumbnail.png"
+            className="flex-1 w-full bg-background md:h-1/2 md:flex-none"
+            veilClassName="bg-background/75 md:bg-background/95 md:group-hover:bg-background/75"
+            inkColor="#d9c2a0"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/swiss-kyle/thumbnail.png"
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-background/75 md:bg-background/95 md:group-hover:bg-background/75 transition-colors duration-300" />
             <div className="absolute top-0 left-0 p-4 md:p-6 md:right-0 md:left-auto flex flex-col items-start md:items-end">
               <div className="grid grid-rows-[1fr] md:grid-rows-[0fr] md:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-300 w-64 max-w-xs">
                 <div className="overflow-hidden">
@@ -70,19 +63,15 @@ export default function ProjectsIntroContent({
                 Swiss Kyle
               </p>
             </div>
-          </div>
+          </ProjectCard>
           {/* Lode */}
-          <div
+          <ProjectCard
             onClick={onSelectLode}
-            className="group relative flex-1 w-full bg-accent overflow-hidden cursor-pointer md:h-1/2 md:flex-none"
+            src="/media/lode/thumbnail.png"
+            className="flex-1 w-full bg-accent md:h-1/2 md:flex-none"
+            veilClassName="bg-accent/75 md:bg-accent/95 md:group-hover:bg-accent/75"
+            inkColor="#1c1c1a"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/media/lode/thumbnail.png"
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-accent/75 md:bg-accent/95 md:group-hover:bg-accent/75 transition-colors duration-300" />
             <div className="absolute bottom-0 left-0 p-4 md:p-6 md:right-0 md:left-auto flex flex-col items-start md:items-end">
               <div className="grid grid-rows-[1fr] md:grid-rows-[0fr] md:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-300 w-64 max-w-xs">
                 <div className="overflow-hidden">
@@ -95,7 +84,7 @@ export default function ProjectsIntroContent({
                 Lode
               </p>
             </div>
-          </div>
+          </ProjectCard>
         </div>
       </div>
     </>

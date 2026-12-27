@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import AnimatedText from "./AnimatedText";
+import OrbAnchor from "./OrbAnchor";
 
 type AnnotatedBlockProps = {
   /** Small heading shown above the caption. */
@@ -68,6 +69,10 @@ export default function AnnotatedBlock({
         as="h3"
         className={`font-condensed uppercase tracking-[0.18em] ${titleColorClassName} text-[max(1.5rem,2.1vw)] leading-none`}
       >
+        <OrbAnchor
+          color={titleColorClassName === "text-accent" ? "#1c5c47" : "#d9c2a0"}
+          className="mr-[0.5em] inline-block h-[0.5em] w-[0.5em] align-baseline -translate-y-[0.12em]"
+        />
         {title}
       </AnimatedText>
       <AnimatedText as="div" split="lines" delay={0.15} className="space-y-6">
