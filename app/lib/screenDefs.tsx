@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import StatementContent from "../components/pages/StatementContent";
-import WhiteSpaceContent from "../components/pages/WhiteSpaceContent";
 import ProjectsIntroContent from "../components/pages/ProjectsIntroContent";
 import ProjectHyperloopContent from "../components/pages/ProjectHyperloopContent";
 import ProjectHyperloopTeamContent from "../components/pages/ProjectHyperloopTeamContent";
@@ -37,11 +36,6 @@ export const screenDefs: ScreenDef[] = [
     key: "statement",
     className: "bg-[#1c1c1a]",
     render: () => <StatementContent />,
-  },
-  {
-    key: "white-space",
-    className: "bg-background",
-    render: () => <WhiteSpaceContent />,
   },
   {
     key: "projects-intro",
